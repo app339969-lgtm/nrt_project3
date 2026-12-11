@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
   <style>
     :root {
       --bg: #0f172a;
@@ -45,16 +46,17 @@
       --rose-soft: rgba(251, 113, 133, 0.16);
     }
     [data-theme="dark"] .a4-sheet { border: 1px solid rgba(56,189,248,0.28); box-shadow: 0 28px 60px rgba(0,0,0,0.8), 0 0 36px -10px rgba(99,102,241,0.35); }
-    [data-theme="dark"] .tab-pill, [data-theme="dark"] .dq-item, [data-theme="dark"] .cred-row code { background: #1a2234; }
+    [data-theme="dark"] .tab-pill, [data-theme="dark"] .dq-item, [data-theme="dark"] .cred-row code, [data-theme="dark"] .kpi-mini { background: #1a2234; }
     [data-theme="dark"] .formula-box { border-color: rgba(129,140,248,0.35); }
     [data-theme="dark"] .formula-box code { color: #a5f3fc; }
     [data-theme="dark"] .step-box, [data-theme="dark"] .card { box-shadow: 0 0 16px -8px rgba(56,189,248,0.28); }
+
     * { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0;
       font-family: var(--font-sans);
       background: var(--bg); color: var(--text);
-      line-height: 1.42;
+      line-height: 1.38;
       -webkit-font-smoothing: antialiased;
     }
     .toolbar {
@@ -63,129 +65,160 @@
     }
     .tbtn {
       background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff;
-      border: none; padding: 10px 16px; border-radius: 999px;
-      font-family: inherit; font-size: 0.85rem; font-weight: 600;
+      border: none; padding: 9px 15px; border-radius: 999px;
+      font-family: inherit; font-size: 0.82rem; font-weight: 600;
       cursor: pointer; box-shadow: 0 8px 20px rgba(79,70,229,0.35);
+      display: inline-flex; align-items: center; gap: 6px;
     }
     .tbtn.sec { background: #1e293b; box-shadow: 0 6px 16px rgba(0,0,0,0.3); }
+    .tbtn svg { width: 15px; height: 15px; }
 
-    .page-wrap {
-      padding: 24px 16px 40px;
-      display: flex; justify-content: center;
-    }
+    .page-wrap { padding: 20px 16px 36px; display: flex; justify-content: center; }
     .a4-sheet {
       width: 210mm;
-      min-height: 297mm;
+      height: 297mm;
       background: var(--paper);
       border-radius: 14px;
       box-shadow: 0 28px 60px rgba(0,0,0,0.55);
-      padding: 12mm 12mm 10mm;
-      display: flex; flex-direction: column; gap: 9px;
+      padding: 9.5mm 11mm 8.5mm;
+      display: flex; flex-direction: column; gap: 7px;
+      overflow: hidden;
     }
 
-    /* Header Banner */
+    /* Header */
     .hero {
       background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #059669 100%);
-      color: #fff; border-radius: 12px; padding: 14px 18px;
-      display: flex; justify-content: space-between; align-items: center; gap: 14px;
+      color: #fff; border-radius: 12px; padding: 12px 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      position: relative; overflow: hidden;
+    }
+    .hero::after {
+      content: ''; position: absolute; right: -25px; top: -25px; width: 140px; height: 140px;
+      border-radius: 50%; background: rgba(255,255,255,0.08);
     }
     .hero-badge {
-      display: inline-block; font-size: 0.68rem; font-weight: 600;
-      background: rgba(255,255,255,0.18); padding: 2px 9px; border-radius: 999px; margin-bottom: 4px;
+      display: inline-flex; align-items: center; gap: 5px; font-size: 0.65rem; font-weight: 600;
+      background: rgba(255,255,255,0.18); padding: 2px 9px; border-radius: 999px; margin-bottom: 3px;
     }
-    .hero h1 { margin: 0; font-size: 1.32rem; line-height: 1.2; }
-    .hero p { margin: 3px 0 0; font-size: 0.78rem; opacity: 0.92; }
+    .hero-badge svg { width: 12px; height: 12px; }
+    .hero h1 { margin: 0; font-size: 1.24rem; line-height: 1.18; }
+    .hero p { margin: 2px 0 0; font-size: 0.74rem; opacity: 0.92; }
     .hero-meta {
       background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.24);
-      border-radius: 10px; padding: 8px 12px; text-align: right; flex-shrink: 0;
-      font-size: 0.72rem;
+      border-radius: 9px; padding: 7px 11px; text-align: right; flex-shrink: 0;
+      font-size: 0.69rem; position: relative; z-index: 2;
     }
-    .hero-meta code { font-family: var(--font-mono); font-weight: 700; color: #fde68a; display: block; font-size: 0.78rem; }
+    .hero-meta code { font-family: var(--font-mono); font-weight: 700; color: #fde68a; display: block; font-size: 0.76rem; }
 
-    /* Section Title */
+    /* Verification KPI Strip */
+    .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .kpi-mini {
+      background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--primary);
+      border-radius: 8px; padding: 6px 9px;
+    }
+    .kpi-mini.green { border-top-color: var(--emerald); }
+    .kpi-mini small { display: block; font-size: 0.64rem; color: var(--subtle); }
+    .kpi-mini strong { font-family: var(--font-mono); font-size: 0.88rem; color: var(--text); }
+
+    /* Section Heading */
     .sec-head {
-      display: flex; align-items: center; gap: 8px;
-      font-size: 0.86rem; font-weight: 700; color: var(--primary);
-      border-bottom: 2px solid var(--primary-soft); padding-bottom: 3px; margin-top: 2px;
+      display: flex; align-items: center; gap: 7px;
+      font-size: 0.81rem; font-weight: 700; color: var(--primary);
+      border-bottom: 1.5px solid var(--primary-soft); padding-bottom: 2px;
     }
     .sec-num {
-      width: 20px; height: 20px; border-radius: 6px; background: var(--primary); color: #fff;
-      display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem;
+      width: 18px; height: 18px; border-radius: 5px; background: var(--primary); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 0.68rem;
     }
 
-    /* Access Box */
-    .access-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 10px; }
+    /* Access */
+    .access-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 8px; }
     .card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 10px; padding: 9px 12px;
+      border-radius: 9px; padding: 7px 10px;
     }
-    .card h3 { margin: 0 0 5px; font-size: 0.82rem; color: var(--text); }
-    .cred-row { display: flex; justify-content: space-between; font-size: 0.75rem; padding: 2px 0; border-bottom: 1px dashed var(--border); }
+    .card h3 { margin: 0 0 4px; font-size: 0.77rem; color: var(--text); display: flex; align-items: center; gap: 5px; }
+    .card h3 svg { width: 13px; height: 13px; color: var(--primary); }
+    .cred-row { display: flex; justify-content: space-between; font-size: 0.71rem; padding: 2px 0; border-bottom: 1px dashed var(--border); }
     .cred-row:last-child { border-bottom: none; }
-    .cred-row code { font-family: var(--font-mono); background: #fff; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--border); color: var(--primary); font-weight: 600; }
+    .cred-row code { font-family: var(--font-mono); background: #fff; padding: 0 5px; border-radius: 4px; border: 1px solid var(--border); color: var(--primary); font-weight: 600; }
 
-    /* 4-Step Flow */
-    .steps-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    /* 4-Step Flow with Arrows */
+    .steps-flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; gap: 4px; align-items: stretch; }
+    .flow-arrow { display: flex; align-items: center; justify-content: center; color: var(--primary); }
+    .flow-arrow svg { width: 14px; height: 14px; }
     .step-box {
       background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--primary);
-      border-radius: 10px; padding: 9px 10px; position: relative;
+      border-radius: 9px; padding: 7px 8px;
     }
     .step-box.green { border-top-color: var(--emerald); }
-    .step-num {
-      font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700;
-      color: var(--primary); text-transform: uppercase;
-    }
+    .step-num { font-family: var(--font-mono); font-size: 0.63rem; font-weight: 700; color: var(--primary); }
     .step-box.green .step-num { color: var(--emerald); }
-    .step-box h4 { margin: 2px 0 4px; font-size: 0.8rem; }
-    .step-box p { margin: 0; font-size: 0.71rem; color: var(--muted); }
+    .step-box h4 { margin: 2px 0 3px; font-size: 0.75rem; display: flex; align-items: center; gap: 4px; }
+    .step-box h4 svg { width: 12px; height: 12px; }
+    .step-box p { margin: 0; font-size: 0.67rem; color: var(--muted); }
 
-    /* 6 Tabs Map */
-    .tabs-6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    /* 6 Tabs */
+    .tabs-6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .tab-pill {
       background: #fff; border: 1px solid var(--border); border-left: 3px solid var(--emerald);
-      border-radius: 8px; padding: 7px 10px;
+      border-radius: 7px; padding: 5px 8px;
     }
-    .tab-pill strong { display: block; font-size: 0.76rem; color: var(--text); }
-    .tab-pill span { font-size: 0.69rem; color: var(--muted); }
+    .tab-pill strong { display: block; font-size: 0.72rem; color: var(--text); }
+    .tab-pill span { font-size: 0.65rem; color: var(--muted); }
 
-    /* Concepts & Formulas */
-    .concepts-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    /* Concepts & Tips */
+    .concepts-2 { display: grid; grid-template-columns: 1.05fr 1fr; gap: 8px; }
     .formula-box {
-      background: var(--primary-soft); border: 1px solid #c7d2fe; border-radius: 10px; padding: 9px 12px;
-      font-size: 0.73rem;
+      background: var(--primary-soft); border: 1px solid #c7d2fe; border-radius: 9px; padding: 7px 10px;
+      font-size: 0.68rem;
     }
     .formula-box code { font-family: var(--font-mono); font-weight: 600; color: #312e81; }
-    .dq-4 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px; }
-    .dq-item { background: #fff; border: 1px solid var(--border); border-radius: 7px; padding: 5px 8px; font-size: 0.69rem; }
+    .dq-4 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 3px; }
+    .dq-item { background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 4px 7px; font-size: 0.65rem; }
     .dq-item strong { color: var(--emerald); display: block; }
 
+    .tips-box {
+      background: var(--emerald-soft); border: 1px solid rgba(5,150,105,0.25);
+      border-radius: 9px; padding: 6px 10px; font-size: 0.68rem;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .tips-box div strong { display: flex; align-items: center; gap: 4px; color: var(--emerald); font-size: 0.71rem; }
+    .tips-box div svg { width: 12px; height: 12px; }
+
     /* UI States */
-    .states-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .st-box { border-radius: 9px; padding: 7px 10px; font-size: 0.71rem; border: 1px solid var(--border); }
+    .states-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .st-box { border-radius: 8px; padding: 6px 9px; font-size: 0.67rem; border: 1px solid var(--border); }
     .st-load { background: var(--primary-soft); }
     .st-empty { background: var(--amber-soft); }
     .st-err { background: var(--rose-soft); }
-    .st-box strong { display: block; font-size: 0.75rem; margin-bottom: 2px; }
+    .st-box strong { display: flex; align-items: center; gap: 5px; font-size: 0.71rem; margin-bottom: 2px; }
+    .st-box strong svg { width: 13px; height: 13px; }
 
     .sheet-foot {
-      margin-top: auto; padding-top: 6px; border-top: 1px solid var(--border);
-      display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--subtle);
+      margin-top: auto; padding-top: 5px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; font-size: 0.64rem; color: var(--subtle);
     }
 
     @media print {
       @page { size: A4 portrait; margin: 0; }
-      html, body { background: #fff; }
+      html, body, [data-theme="dark"] {
+        --bg: #fff; --paper: #fff; --surface: #f8fafc; --border: #e2e8f0;
+        --text: #0f172a; --muted: #475569; --subtle: #64748b;
+        --primary: #4f46e5; --primary-soft: #eef2ff; --emerald: #059669; --emerald-soft: #ecfdf5;
+        background: #fff !important; color: #0f172a !important;
+      }
       .toolbar { display: none !important; }
       .page-wrap { padding: 0; }
-      .a4-sheet { box-shadow: none; border-radius: 0; width: 210mm; height: 297mm; }
+      .a4-sheet { box-shadow: none; border-radius: 0; border: none !important; width: 210mm; height: 297mm; }
     }
   </style>
 </head>
 <body>
   <div class="toolbar">
-    <a href="/" class="tbtn sec" style="text-decoration:none">← กลับหน้าแดชบอร์ด</a>
-    <button class="tbtn sec" id="btn-guide-theme">🌙 โหมดมืด</button>
-    <button class="tbtn" onclick="window.print()">Export PDF A4 (1 หน้า)</button>
+    <a href="/" class="tbtn sec" style="text-decoration:none"><i data-lucide="arrow-left"></i> กลับแดชบอร์ด</a>
+    <button class="tbtn sec" id="btn-guide-theme"><i data-lucide="moon"></i> <span>โหมดมืด</span></button>
+    <button class="tbtn" onclick="window.print()"><i data-lucide="printer"></i> Export PDF A4 (1 หน้า)</button>
   </div>
 
   <div class="page-wrap">
@@ -193,123 +226,147 @@
       <!-- HEADER -->
       <header class="hero">
         <div>
-          <span class="hero-badge">อินโฟกราฟิกคู่มือการใช้งาน 1 หน้า · การแข่งขันทักษะการวิเคราะห์ข้อมูล ปวช. (รายการที่ 59)</span>
+          <span class="hero-badge"><i data-lucide="award"></i> อินโฟกราฟิกคู่มือการใช้งาน 1 หน้า · ปวช. ทักษะการวิเคราะห์ข้อมูล (รายการที่ 59)</span>
           <h1>คู่มือใช้งาน NR Mart 2024 Executive Dashboard</h1>
-          <p>เปลี่ยนข้อมูล POS เก่า 3 ระบบ (6,842 บิล · 20,752 รายการ) เป็นเว็บวิเคราะห์ตัดสินใจงบประมาณปี 2568</p>
+          <p>ระบบสนับสนุนการตัดสินใจงบประมาณปี 2568 จากข้อมูล POS 3 ระบบที่ผ่านการตรวจสอบคุณภาพ 4 มิติ</p>
         </div>
         <div class="hero-meta">
-          <span>URL เว็บแดชบอร์ดหลัก</span>
+          <span>ลิงก์ระบบหลัก</span>
           <code>nrtproject3.vercel.app</code>
-          <span style="display:block;margin-top:3px">ข้อมูลตัดถึง: 2024-12-31 23:59</span>
+          <span style="display:block;margin-top:2px">ข้อมูลตัดถึง: 2024-12-31 23:59</span>
         </div>
       </header>
+
+      <!-- VERIFICATION KPI STRIP -->
+      <div class="kpi-strip">
+        <div class="kpi-mini"><small>ยอดขายสุทธิรวม (ตรง 100%)</small><strong>฿2,030,409.65</strong></div>
+        <div class="kpi-mini green"><small>กำไรขั้นต้นรวม</small><strong>฿659,077.70</strong></div>
+        <div class="kpi-mini"><small>Gross Margin · AOV</small><strong>32.46% · ฿296.76</strong></div>
+        <div class="kpi-mini green"><small>ข้อมูลพร้อมใช้หลังคลีน</small><strong>6,842 บิล · 20,752 รายการ</strong></div>
+      </div>
 
       <!-- SECTION 1: ACCESS & URLS -->
       <div class="sec-head"><span class="sec-num">1</span> ทางเข้าสู่ระบบ &amp; บัญชีทดสอบสำหรับคณะกรรมการ</div>
       <div class="access-grid">
         <div class="card">
-          <h3>ข้อมูลบัญชีทดสอบ (Test Account)</h3>
+          <h3><i data-lucide="key-round"></i> บัญชีทดสอบ (Judge Test Account)</h3>
           <div class="cred-row"><span>Username / Email:</span><code>judge@nrmart.co.th</code></div>
           <div class="cred-row"><span>Password:</span><code>NRMart2024!</code></div>
-          <div class="cred-row"><span>ทางลัด:</span><span>กดปุ่ม <strong>"1-Click เข้าใช้งานทันที"</strong> หน้า Login</span></div>
+          <div class="cred-row"><span>ทางลัดเข้าใช้งาน:</span><span>กดปุ่ม <strong>"1-Click เข้าใช้งานทันที"</strong> หน้า Login</span></div>
         </div>
         <div class="card">
-          <h3>ลิงก์ส่วนงานที่เกี่ยวข้อง (URLs)</h3>
-          <div class="cred-row"><span>แดชบอร์ดหลัก:</span><code>nrtproject3.vercel.app</code></div>
+          <h3><i data-lucide="globe"></i> ลิงก์ผลงานทั้งหมด (Vercel Cloud)</h3>
+          <div class="cred-row"><span>เว็บแดชบอร์ดหลัก:</span><code>nrtproject3.vercel.app</code></div>
           <div class="cred-row"><span>สไลด์นำเสนอ 10 นาที:</span><code>nrtproject3.vercel.app/slides</code></div>
-          <div class="cred-row"><span>คู่มือ 1 หน้า (หน้านี้):</span><code>nrtproject3.vercel.app/guide</code></div>
+          <div class="cred-row"><span>อินโฟกราฟิก 1 หน้า:</span><code>nrtproject3.vercel.app/guide</code></div>
         </div>
       </div>
 
       <!-- SECTION 2: 4-STEP WORKFLOW -->
-      <div class="sec-head"><span class="sec-num">2</span> ขั้นตอนการใช้งานเว็บแดชบอร์ดใน 4 ขั้น (≤ 3 คลิกถึงคำตอบหลัก)</div>
-      <div class="steps-4">
+      <div class="sec-head"><span class="sec-num">2</span> ขั้นตอนการใช้งานใน 4 ขั้น (Overview → Detail ≤ 3 คลิก)</div>
+      <div class="steps-flow">
         <div class="step-box">
-          <div class="step-num">STEP 01 · เข้าสู่ระบบ</div>
-          <h4>ล็อกอิน &amp; ดู KPI รวม</h4>
-          <p>เข้าใช้งานด้วยบัญชีกรรมการ หน้าแรกแสดง 5 KPI หลัก (ยอดขาย ฿2.03M, กำไร ฿659K, Margin 32.46%)</p>
+          <div class="step-num">STEP 01</div>
+          <h4><i data-lucide="log-in"></i> เข้าสู่ระบบ</h4>
+          <p>ล็อกอินด้วยบัญชีกรรมการ หน้าแรกแสดง Hero Banner, Spotlight สาขา และ 5 KPI พร้อม Sparkline</p>
         </div>
+        <div class="flow-arrow"><i data-lucide="arrow-right"></i></div>
         <div class="step-box green">
-          <div class="step-num">STEP 02 · กรองข้อมูล</div>
-          <h4>ปรับตัวกรอง 6 มิติ</h4>
-          <p>เลือกช่วงเดือน, สาขา, ช่องทาง, หมวดสินค้า, กลุ่มลูกค้า และพิมพ์ค้นหาได้แบบเรียลไทม์ (&lt;10 ms)</p>
+          <div class="step-num">STEP 02</div>
+          <h4><i data-lucide="sliders-horizontal"></i> กรอง 6 มิติ</h4>
+          <p>เลือกเดือน, สาขา, ช่องทาง, หมวดสินค้า, กลุ่มลูกค้า และลบตัวกรองทีละตัวผ่าน Filter Chips (&lt;10 ms)</p>
         </div>
+        <div class="flow-arrow"><i data-lucide="arrow-right"></i></div>
         <div class="step-box">
-          <div class="step-num">STEP 03 · เจาะลึก</div>
-          <h4>Overview → Drill-down</h4>
-          <p>คลิกแท่งกราฟหรือแถวตารางสาขาเพื่อเปิดหน้าต่างเจาะลึก (Drawer) และอ่านสรุป What → So What → Now What</p>
+          <div class="step-num">STEP 03</div>
+          <h4><i data-lucide="mouse-pointer-click"></i> เจาะลึก (Drill)</h4>
+          <p>คลิกแท่งกราฟ, Spotlight หรือแถวตารางสาขา เพื่อเปิด Drawer ดูกราฟรายเดือนและช่องทางของสาขา</p>
         </div>
+        <div class="flow-arrow"><i data-lucide="arrow-right"></i></div>
         <div class="step-box green">
-          <div class="step-num">STEP 04 · ส่งออก</div>
-          <h4>Export CSV / PDF</h4>
-          <p>กด <strong>ส่งออก CSV</strong> เพื่อโหลดข้อมูลที่กรองอยู่ (รองรับภาษาไทยใน Excel) หรือกด <strong>PDF</strong> เพื่อพิมพ์รายงาน</p>
+          <div class="step-num">STEP 04</div>
+          <h4><i data-lucide="download"></i> ส่งออกข้อมูล</h4>
+          <p>กด <strong>ส่งออก CSV</strong> (UTF-8 BOM เปิดใน Excel ภาษาไทยไม่เพี้ยน) หรือ <strong>PDF</strong> เพื่อพิมพ์รายงาน</p>
         </div>
       </div>
 
       <!-- SECTION 3: 6 TABS MAP -->
       <div class="sec-head"><span class="sec-num">3</span> แผนผัง 6 หน้าวิเคราะห์ (Navigation Map)</div>
       <div class="tabs-6">
-        <div class="tab-pill"><strong>1. ภาพรวมผู้บริหาร</strong><span>KPI รวม + แนวโน้ม 12 เดือน + ข้อค้นพบ 5 ข้อ</span></div>
+        <div class="tab-pill"><strong>1. ภาพรวมผู้บริหาร</strong><span>5 KPI + Spotlight สาขา + แนวโน้ม &amp; Insights</span></div>
         <div class="tab-pill"><strong>2. สาขา &amp; ช่องทาง (Q1, Q4)</strong><span>ยอดขาย/ตร.ม. + ตารางจัดอันดับ + ช่องทาง 12 เดือน</span></div>
-        <div class="tab-pill"><strong>3. ฤดูกาล &amp; ส่วนลด (Q2, Q3)</strong><span>ฤดูกาลหมวดสินค้า + ชั่วโมงพีก + คุ้มค่าส่วนลด</span></div>
-        <div class="tab-pill"><strong>4. ลูกค้า &amp; RFM (Q5)</strong><span>Champions / At Risk + ระดับสมาชิก + อายุ×เพศ</span></div>
+        <div class="tab-pill"><strong>3. ฤดูกาล &amp; ส่วนลด (Q2, Q3)</strong><span>ฤดูกาลหมวดสินค้า + รายชั่วโมง + คุ้มค่าส่วนลด</span></div>
+        <div class="tab-pill"><strong>4. ลูกค้า &amp; RFM (Q5)</strong><span>RFM Segments + ระดับสมาชิก + โครงสร้างอายุ×เพศ</span></div>
         <div class="tab-pill"><strong>5. สำรวจเชิงลึก (EDA)</strong><span>Histogram + Boxplot + Correlation + สถิติ SD/IQR</span></div>
-        <div class="tab-pill"><strong>6. คุณภาพข้อมูล 4 มิติ</strong><span>Before–After + Data Dictionary + Telemetry</span></div>
+        <div class="tab-pill"><strong>6. คุณภาพข้อมูล 4 มิติ</strong><span>Before–After + Data Dictionary + Live Telemetry</span></div>
       </div>
 
       <!-- SECTION 4: CONCEPTS & FORMULAS -->
-      <div class="sec-head"><span class="sec-num">4</span> แนวคิดสำคัญในการวิเคราะห์ข้อมูล &amp; คุณภาพข้อมูล 4 มิติ</div>
+      <div class="sec-head"><span class="sec-num">4</span> แนวคิดวิเคราะห์ข้อมูล &amp; คุณภาพข้อมูล 4 มิติ (ระดับชาติ)</div>
       <div class="concepts-2">
         <div class="formula-box">
           <strong>สูตรคำนวณมาตรฐานและกติกาธุรกิจ</strong>
-          <div style="margin-top:4px">• <strong>ยอดสุทธิ:</strong> <code>qty × unit_price × (1 − discount_pct ÷ 100)</code></div>
+          <div style="margin-top:3px">• <strong>ยอดสุทธิ:</strong> <code>qty × unit_price × (1 − discount_pct ÷ 100)</code></div>
           <div>• <strong>กำไรขั้นต้น:</strong> <code>ยอดสุทธิ − (qty × cost_price)</code></div>
-          <div>• <strong>Walk-in (Non-Member):</strong> คงไว้ 2,345 บิล (ไม่ลบทิ้ง) เพื่อไม่ให้ยอดขายหาย</div>
-          <div>• <strong>Outlier:</strong> แยก <code>qty=999</code> (7 แถว) และ <code>qty≤0</code> เข้า Quarantine</div>
+          <div>• <strong>Walk-in (Non-Member):</strong> คงไว้ 2,345 บิล (ไม่ลบทิ้ง)</div>
+          <div>• <strong>Outliers &amp; FK:</strong> แยก <code>qty=999</code> (7 แถว) และ <code>B06</code> เข้า Quarantine</div>
         </div>
         <div class="card">
-          <h3>การตรวจสอบคุณภาพข้อมูล 4 มิติ (ระดับชาติ)</h3>
+          <h3><i data-lucide="shield-check"></i> การตรวจสอบคุณภาพข้อมูล 4 มิติ</h3>
           <div class="dq-4">
             <div class="dq-item"><strong>1. Completeness</strong>เติมราคาว่าง 415 · ต้นทุน 2 · คง Walk-in</div>
-            <div class="dq-item"><strong>2. Accuracy</strong>แก้ พ.ศ. 1,333 จุด · ส่วนลดทศนิยม 98 บิล</div>
+            <div class="dq-item"><strong>2. Accuracy</strong>แก้ พ.ศ. 1,333 จุด · ส่วนลดทศนิยม 98</div>
             <div class="dq-item"><strong>3. Consistency</strong>ตัดซ้ำ 60 · แยกขัดแย้ง 16 · FK 100%</div>
-            <div class="dq-item"><strong>4. Timeliness</strong>ตัดบิลเกิน 2024 ออก 18 · สมาชิกปี 25 ออก 1</div>
+            <div class="dq-item"><strong>4. Timeliness</strong>ตัดเกินปี 2024 ออก 18 · สมาชิกปี 25 ออก 1</div>
           </div>
         </div>
       </div>
 
-      <!-- SECTION 5: UI STATES & TROUBLESHOOTING -->
-      <div class="sec-head"><span class="sec-num">5</span> การอ่านสถานะระบบ &amp; การแก้ปัญหาเบื้องต้น (UI States &amp; Quick Guide)</div>
+      <!-- SECTION 5: INTERACTIVE TIPS & UI STATES -->
+      <div class="sec-head"><span class="sec-num">5</span> เคล็ดลับใช้งาน &amp; การอ่านสถานะระบบ (Tips &amp; UI States)</div>
+      <div class="tips-box">
+        <div><strong><i data-lucide="keyboard"></i> คีย์ลัด &amp; จัดเรียง</strong>กด <code>/</code> เพื่อค้นหาสินค้าทันที และคลิกหัวตารางสาขา/สินค้าเพื่อ Sort เรียงลำดับ</div>
+        <div><strong><i data-lucide="message-square-text"></i> อ่าน What → So What</strong>ใต้ทุกกราฟมีสรุป <em>What (เห็นอะไร) → So What (สำคัญอย่างไร) → Now What (ทำอะไรต่อ)</em></div>
+        <div><strong><i data-lucide="sparkles"></i> โหมดมืดเรืองแสง (🌙)</strong>กดปุ่ม 🌙 มุมขวาบนเพื่อสลับธีมมืดเรืองแสงนีออน (ซิงก์ค่าธีมข้ามหน้าอัตโนมัติ)</div>
+      </div>
+
       <div class="states-3">
         <div class="st-box st-load">
-          <strong>⏳ กำลังโหลด (Loading)</strong>
-          ระบบแสดง Skeleton Loader ระหว่างดึงข้อมูล 805 KB (ปกติใช้เวลา &lt;50 ms)
+          <strong><i data-lucide="loader"></i> กำลังโหลด (Loading)</strong>
+          แสดง Skeleton Loader ระหว่างโหลด 805 KB (ปกติ &lt;50 ms)
         </div>
         <div class="st-box st-empty">
-          <strong>🔍 ไม่พบข้อมูล (Empty State)</strong>
-          เมื่อกรองแล้วได้ 0 รายการ จะไม่ว่างเปล่าเงียบ — กดปุ่ม <em>"รีเซ็ตตัวกรองทั้งหมด"</em> ได้ทันที
+          <strong><i data-lucide="search-x"></i> ไม่พบข้อมูล (Empty)</strong>
+          เมื่อกรองได้ 0 รายการ จะแสดงปุ่ม <em>"รีเซ็ตตัวกรองทั้งหมด"</em> ทันที
         </div>
         <div class="st-box st-err">
-          <strong>⚠️ ขัดข้อง / ทดสอบ (Error &amp; Theme)</strong>
-          กด <em>"ลองโหลดใหม่"</em> หรือเปิดเมนู <em>Quick Guide</em> มุมซ้ายล่างเพื่อทดลองจำลองสถานะ และสลับโหมด ☀️/🌙
+          <strong><i data-lucide="alert-triangle"></i> ขัดข้อง &amp; ทดสอบ (Error)</strong>
+          กด <em>"ลองโหลดใหม่"</em> หรือเปิด <em>Quick Guide</em> มุมซ้ายล่างเพื่อทดลองจำลองสถานะ
         </div>
       </div>
 
       <footer class="sheet-foot">
         <span>NR Mart 2024 Executive Analytics · อินโฟกราฟิกคู่มือการใช้งานฉบับ 1 หน้า (A4)</span>
-        <span>แหล่งข้อมูล: cleaned CSVs · ตรงกัน 100% กับแดชบอร์ดและสไลด์</span>
+        <span>ตัวเลขตรงกัน 100% ระหว่าง CSV, แดชบอร์ด, สไลด์, และคู่มือ</span>
       </footer>
     </main>
   </div>
   <script>
     (() => {
       const btn = document.getElementById('btn-guide-theme');
+      const refresh = () => { if (window.lucide) window.lucide.createIcons(); };
       const apply = (t) => {
         document.documentElement.setAttribute('data-theme', t);
         localStorage.setItem('nrmart_theme', t);
-        btn.textContent = t === 'dark' ? '☀️ โหมดสว่าง' : '🌙 โหมดมืด';
+        btn.innerHTML = t === 'dark'
+          ? '<i data-lucide="sun"></i> <span>โหมดสว่าง</span>'
+          : '<i data-lucide="moon"></i> <span>โหมดมืด</span>';
+        refresh();
       };
-      if (localStorage.getItem('nrmart_theme') === 'dark') apply('dark');
+      document.addEventListener('DOMContentLoaded', () => {
+        if (localStorage.getItem('nrmart_theme') === 'dark') apply('dark');
+        else refresh();
+      });
       btn.addEventListener('click', () => apply(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
     })();
   </script>
