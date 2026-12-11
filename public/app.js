@@ -281,7 +281,10 @@
     const el = $(id);
     if (!el || !window.echarts) return null;
     if (!CHARTS[id]) {
-      CHARTS[id] = window.echarts.init(el);
+      const inst = window.echarts.init(el);
+      const origSetOption = inst.setOption.bind(inst);
+      inst.setOption = (opt, notMerge = true) => origSetOption(opt, notMerge);
+      CHARTS[id] = inst;
     }
     return CHARTS[id];
   }
@@ -298,7 +301,9 @@
       palette: dark
         ? ['#818cf8', '#34d399', '#38bdf8', '#fbbf24', '#f472b6', '#a78bfa']
         : PALETTE,
-      glow: (color, blur = 14) => (dark ? { shadowBlur: blur, shadowColor: color } : {}),
+      glow: (color, blur = 14) => (dark
+        ? { shadowBlur: blur, shadowColor: color }
+        : { shadowBlur: 0, shadowColor: 'transparent' }),
     };
   }
 

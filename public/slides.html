@@ -521,8 +521,8 @@
       function initChart(id, option) {
         const el = document.getElementById(id);
         if (!el || !window.echarts) return;
-        const c = window.echarts.init(el);
-        c.setOption(option);
+        const c = charts[id] || window.echarts.init(el);
+        c.setOption(option, true);
         charts[id] = c;
       }
 
@@ -540,7 +540,7 @@
         const dark = document.documentElement.getAttribute('data-theme') === 'dark';
         const txtC = dark ? '#cbd5e1' : '#475569';
         const gridC = dark ? '#263148' : '#e2e8f0';
-        const glow = (c, b = 14) => (dark ? { shadowBlur: b, shadowColor: c } : {});
+        const glow = (c, b = 14) => (dark ? { shadowBlur: b, shadowColor: c } : { shadowBlur: 0, shadowColor: 'transparent' });
 
         const mSales = Array(12).fill(0), mProf = Array(12).fill(0);
         DB.orders.forEach((o) => { mSales[o[1]-1] += o[10]; mProf[o[1]-1] += o[11]; });
