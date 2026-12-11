@@ -71,6 +71,23 @@
       overflow: hidden;
       display: flex; flex-direction: column;
     }
+    .progress-bar {
+      position: absolute; top: 0; left: 0; height: 4px; width: 10%;
+      background: linear-gradient(90deg, #4f46e5, #059669, #38bdf8);
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 20;
+    }
+    .title-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; opacity: 0.72;
+    }
+    .title-hero { position: relative; z-index: 2; }
+    .slide-dots { display: flex; align-items: center; gap: 5px; }
+    .sdot {
+      width: 8px; height: 8px; border-radius: 50%; border: none; padding: 0;
+      background: rgba(255,255,255,0.28); cursor: pointer; transition: all 0.2s ease;
+    }
+    .sdot.active { width: 22px; border-radius: 999px; background: #38bdf8; }
     .slide {
       display: none;
       flex: 1;
@@ -183,12 +200,20 @@
 <body>
   <div class="deck-viewport">
     <div class="slide-stage">
+      <div class="progress-bar" id="progress-bar"></div>
       <!-- SLIDE 1: TITLE -->
       <section class="slide title-slide active" data-notes="สวัสดีคณะกรรมการครับ วันนี้ทีมขอนำเสนอการวิเคราะห์ข้อมูลยอดขาย NR Mart ปี 2024 เพื่อสนับสนุนการวางแผนงบประมาณปี 2568 โดยแบ่งเป็น 4 ช่วง: ปัญหา วิธีทำ ข้อค้นพบ และข้อเสนอแนะ ใช้เวลาประมาณ 10 นาทีครับ (0:00–0:45)">
+        <canvas id="slide-title-canvas" class="title-canvas" aria-hidden="true"></canvas>
         <div class="title-hero">
           <div class="tag">การแข่งขันทักษะการวิเคราะห์ข้อมูล ปวช. (รายการที่ 59)</div>
           <h1>วิเคราะห์ข้อมูลยอดขาย NR Mart ปี 2024<br/>เพื่อวางแผนงบประมาณปี 2568</h1>
           <p>เปลี่ยนข้อมูลจากระบบ POS เก่า 3 ระบบ ให้เป็นแดชบอร์ดและข้อเสนอแนะเชิงกลยุทธ์ที่ผู้บริหารใช้ตัดสินใจได้จริง (5 สาขา · บุรีรัมย์ นครราชสีมา สุรินทร์)</p>
+          <div class="grid-4" style="margin-top:4px;max-width:860px">
+            <div class="kpi"><small>ยอดขายสุทธิปี 2024</small><strong style="font-size:1.25rem">฿2,030,409.65</strong></div>
+            <div class="kpi green"><small>กำไรขั้นต้นรวม</small><strong style="font-size:1.25rem">฿659,077.70</strong></div>
+            <div class="kpi"><small>Gross Margin</small><strong style="font-size:1.25rem">32.46%</strong></div>
+            <div class="kpi green"><small>คำสั่งซื้อสะอาด</small><strong style="font-size:1.25rem">6,842 บิล</strong></div>
+          </div>
           <div class="agenda-pills">
             <span class="agenda-pill">1. ปัญหา &amp; เป้าหมาย</span>
             <span class="agenda-pill">2. วิธีทำ &amp; คุณภาพข้อมูล 4 มิติ</span>
@@ -196,7 +221,7 @@
             <span class="agenda-pill">4. แผนปฏิบัติการงบปี 2568</span>
           </div>
         </div>
-        <div class="slide-foot">
+        <div class="slide-foot" style="position:relative;z-index:2">
           <span>NR Mart Executive Analytics · ทีม 2 คน</span>
           <span>ข้อมูลตัดถึง: 2024-12-31 23:59 · หน้า 1 / 10</span>
         </div>
@@ -301,10 +326,10 @@
         </div>
         <div class="slide-body">
           <div class="grid-4">
-            <div class="kpi"><small>ยอดขายสุทธิ (Net Sales)</small><strong>฿2,030,410</strong><span>จาก 6,842 คำสั่งซื้อ</span></div>
-            <div class="kpi green"><small>กำไรขั้นต้น (Gross Profit)</small><strong>฿659,078</strong><span>Gross Margin 32.46%</span></div>
-            <div class="kpi"><small>ยอดเฉลี่ยต่อบิล (AOV)</small><strong>฿296.76</strong><span>เฉลี่ย 6.3 ชิ้น / บิล</span></div>
-            <div class="kpi green"><small>ยอดซื้อจากสมาชิก</small><strong>฿1,318,756</strong><span>1,344 คน (64.9% ของยอดขาย)</span></div>
+            <div class="kpi"><small>ยอดขายสุทธิ (Net Sales)</small><strong style="font-size:1.35rem">฿2,030,409.65</strong><span>จาก 6,842 คำสั่งซื้อ</span></div>
+            <div class="kpi green"><small>กำไรขั้นต้น (Gross Profit)</small><strong style="font-size:1.35rem">฿659,077.70</strong><span>Gross Margin 32.46%</span></div>
+            <div class="kpi"><small>ยอดเฉลี่ยต่อบิล (AOV)</small><strong style="font-size:1.35rem">฿296.76</strong><span>เฉลี่ย 6.32 ชิ้น / บิล</span></div>
+            <div class="kpi green"><small>ยอดซื้อจากสมาชิก</small><strong style="font-size:1.35rem">฿1,318,756.40</strong><span>1,344 คน (64.9% ของยอดขาย)</span></div>
           </div>
           <div id="s-chart-overview" class="chart"></div>
         </div>
@@ -439,13 +464,12 @@
           <div class="grid-2">
             <div id="s-chart-rfm" class="chart"></div>
             <div class="box">
-              <h3>กลยุทธ์การตลาดแยกตามกลุ่มลูกค้า</h3>
-              <ul>
-                <li><strong>Champions &amp; Loyal High-Value:</strong> รักษาฐานด้วยสิทธิพิเศษ VIP / สะสมแต้ม และส่วนลดเป้าหมาย 1–5%</li>
-                <li><strong>Potential Loyalists:</strong> กระตุ้นให้ซื้อซ้ำภายใน 30 วันผ่านข้อความ LINE OA</li>
-                <li><strong>At Risk / Hibernating:</strong> ส่งคูปองดึงกลับ (Win-back) เฉพาะหมวดสินค้าจำเป็น</li>
-                <li><strong>Walk-in (34.3% ของบิล):</strong> ตั้งเป้าแปลงเป็นสมาชิกหน้าเคาน์เตอร์อย่างน้อย 20% ในปี 2568</li>
-              </ul>
+              <h3>ตารางสรุปกลุ่มลูกค้า RFM &amp; กลยุทธ์ปี 2568</h3>
+              <table id="s-table-rfm">
+                <thead><tr><th>กลุ่มลูกค้า (RFM)</th><th class="num">คน</th><th class="num">ยอดซื้อ (฿)</th><th class="num">เฉลี่ย/คน</th></tr></thead>
+                <tbody></tbody>
+              </table>
+              <div class="callout green" style="margin-top:auto"><strong>โอกาสเพิ่มเติม:</strong> บิล Walk-in มีถึง <strong>2,345 บิล (34.3%)</strong> — ตั้งเป้าชวนสมัครสมาชิกหน้าเคาน์เตอร์อย่างน้อย 20%</div>
             </div>
           </div>
         </div>
@@ -494,6 +518,7 @@
   <!-- Presenter Controls -->
   <div class="controls">
     <button class="cbtn" id="btn-prev">← ก่อนหน้า</button>
+    <div class="slide-dots" id="slide-dots"></div>
     <span id="slide-counter">1 / 10</span>
     <button class="cbtn" id="btn-next">ถัดไป →</button>
     <button class="cbtn" id="btn-notes">สคริปต์พูด (S)</button>
@@ -510,9 +535,15 @@
       let DB = null;
       const charts = {};
 
+      const dotsWrap = document.getElementById('slide-dots');
+      dotsWrap.innerHTML = slides.map((_, i) => `<button class="sdot ${i===0?'active':''}" data-s="${i}" title="สไลด์ ${i+1}"></button>`).join('');
+      dotsWrap.querySelectorAll('.sdot').forEach((b) => b.addEventListener('click', () => show(Number(b.dataset.s))));
+
       function show(idx) {
         cur = Math.max(0, Math.min(slides.length - 1, idx));
         slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+        dotsWrap.querySelectorAll('.sdot').forEach((d, i) => d.classList.toggle('active', i === cur));
+        document.getElementById('progress-bar').style.width = `${((cur + 1) / slides.length) * 100}%`;
         document.getElementById('slide-counter').textContent = `${cur + 1} / ${slides.length}`;
         document.getElementById('notes-text').textContent = slides[cur].dataset.notes || '';
         setTimeout(() => Object.values(charts).forEach((c) => c && c.resize()), 60);
@@ -551,7 +582,11 @@
           xAxis: { type: 'category', data: MONTHS, axisLabel: { color: txtC } },
           yAxis: { type: 'value', axisLabel: { color: txtC, formatter: (v) => (v/1000)+'k' }, splitLine: { lineStyle: { color: gridC } } },
           series: [
-            { name: 'ยอดขายสุทธิ (฿)', type: 'bar', data: mSales.map(Math.round), itemStyle: { color: dark ? '#818cf8' : '#4f46e5', borderRadius: [5,5,0,0], ...glow('#818cf8', 15) } },
+            {
+              name: 'ยอดขายสุทธิ (฿)', type: 'bar', data: mSales.map(Math.round),
+              label: { show: true, position: 'top', color: txtC, fontSize: 9, formatter: (p) => `${Math.round(p.value/1000)}k` },
+              itemStyle: { borderRadius: [5,5,0,0], ...glow('#818cf8', 15), color: new window.echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:dark?'#818cf8':'#4f46e5'},{offset:1,color:dark?'#4f46e5':'#818cf8'}]) }
+            },
             { name: 'กำไรขั้นต้น (฿)', type: 'line', smooth: true, data: mProf.map(Math.round), itemStyle: { color: dark ? '#34d399' : '#059669' }, lineStyle: { width: 3, ...glow('#34d399', 15) } }
           ]
         });
@@ -637,12 +672,65 @@
 
         initChart('s-chart-rfm', {
           tooltip: { trigger: 'axis' },
-          grid: { left: 155, right: 20, top: 15, bottom: 28 },
+          grid: { left: 145, right: 48, top: 15, bottom: 28 },
           xAxis: { type: 'value', axisLabel: { color: txtC, formatter: (v) => (v/1000)+'k' }, splitLine: { lineStyle: { color: gridC } } },
           yAxis: { type: 'category', data: DB.rfm_segments.map((r) => r.segment.split(' (')[0]), axisLabel: { color: txtC } },
-          series: [{ type: 'bar', data: DB.rfm_segments.map((r) => Math.round(r.sales)), itemStyle: { color: dark ? '#34d399' : '#059669', borderRadius: [0,5,5,0], ...glow('#34d399', 14) } }]
+          series: [{
+            type: 'bar', data: DB.rfm_segments.map((r) => Math.round(r.sales)),
+            label: { show: true, position: 'right', color: txtC, fontSize: 10, formatter: (p) => `${Math.round(p.value/1000)}k` },
+            itemStyle: { borderRadius: [0,5,5,0], ...glow('#34d399', 14), color: new window.echarts.graphic.LinearGradient(0,0,1,0,[{offset:0,color:dark?'#059669':'#10b981'},{offset:1,color:dark?'#34d399':'#059669'}]) }
+          }]
         });
+        document.getElementById('s-table-rfm').querySelector('tbody').innerHTML = DB.rfm_segments.map((r) => `
+          <tr>
+            <td><strong>${r.segment.split(' (')[0]}</strong></td>
+            <td class="num">${r.customers.toLocaleString('th-TH')}</td>
+            <td class="num">฿${Math.round(r.sales).toLocaleString('th-TH')}</td>
+            <td class="num">฿${Math.round(r.avg_monetary).toLocaleString('th-TH')}</td>
+          </tr>
+        `).join('');
       }
+
+      // Animated Title Canvas Graph
+      (function initTitleCanvas() {
+        const cv = document.getElementById('slide-title-canvas');
+        if (!cv) return;
+        const ctx = cv.getContext('2d');
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let w = 0, h = 0, t = 0;
+        const resize = () => {
+          const r = cv.parentElement.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          w = Math.max(400, r.width); h = Math.max(300, r.height);
+          cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+        const draw = () => {
+          ctx.clearRect(0, 0, w, h);
+          const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+          const c1 = dark ? 'rgba(56,189,248,0.55)' : 'rgba(79,70,229,0.22)';
+          const c2 = dark ? 'rgba(52,211,153,0.45)' : 'rgba(5,150,105,0.18)';
+          const drawWave = (amp, freq, spd, base, col) => {
+            ctx.beginPath();
+            for (let x = 0; x <= w; x += 20) {
+              const y = base - Math.sin(x * freq - t * spd) * amp;
+              x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 2.5;
+            if (dark) { ctx.shadowBlur = 16; ctx.shadowColor = col; }
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+          };
+          drawWave(h * 0.08, 0.006, 1.2, h * 0.78, c1);
+          drawWave(h * 0.06, 0.008, 1.7, h * 0.84, c2);
+          if (!reduced) { t += 0.018; requestAnimationFrame(draw); }
+        };
+        resize();
+        window.addEventListener('resize', resize);
+        if (window.ResizeObserver) new ResizeObserver(resize).observe(cv.parentElement);
+        draw();
+      })();
 
       function applySlideTheme(theme) {
         document.documentElement.setAttribute('data-theme', theme);
