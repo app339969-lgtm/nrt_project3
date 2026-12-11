@@ -17,6 +17,8 @@
   let CHARTS = {};
   let TELEMETRY = { loadMs: 0, filterMs: 0, chartCount: 14 };
   let LAST_FILTERED = { orders: [], items: [] };
+  let SORT_B = { col: 'sales', dir: -1 };
+  let SORT_P = { col: 'sales', dir: -1 };
 
   const $ = (id) => document.getElementById(id);
   const fmtMoney = (n) => '฿' + Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
@@ -362,38 +364,66 @@
     const mMemPct = mOrders.map((c, i) => c > 0 ? (mMem[i] / c) * 100 : 0);
 
     $('kpi-grid').innerHTML = `
-      <div class="kpi-card">
+      <div class="kpi-card kpi-0">
         <div class="kpi-top"><span class="kpi-label">ยอดขายสุทธิ (Net Sales)</span><div class="kpi-icon"><i data-lucide="banknote"></i></div></div>
         <div class="kpi-val" data-target="${totalSales.toFixed(2)}" data-fmt="money">${fmtMoney(totalSales)}</div>
         <div class="kpi-sub">จาก ${fmtNum(orders.length)} คำสั่งซื้อ (${fmtNum(items.length)} รายการ)</div>
         ${svgSparkline(mSales, '#4f46e5', 'sales')}
       </div>
-      <div class="kpi-card">
+      <div class="kpi-card kpi-1">
         <div class="kpi-top"><span class="kpi-label">กำไรขั้นต้น (Gross Profit)</span><div class="kpi-icon"><i data-lucide="trending-up"></i></div></div>
         <div class="kpi-val" data-target="${totalProfit.toFixed(2)}" data-fmt="money">${fmtMoney(totalProfit)}</div>
         <div class="kpi-sub">อัตรากำไรขั้นต้นเฉลี่ย ${fmtPct(margin)}</div>
         ${svgSparkline(mProfit, '#059669', 'profit')}
       </div>
-      <div class="kpi-card">
+      <div class="kpi-card kpi-2">
         <div class="kpi-top"><span class="kpi-label">อัตรากำไรขั้นต้น (Margin)</span><div class="kpi-icon"><i data-lucide="percent"></i></div></div>
         <div class="kpi-val" data-target="${margin.toFixed(2)}" data-fmt="pct">${fmtPct(margin)}</div>
         <div class="kpi-sub">หลังหักส่วนลดและต้นทุนสินค้า</div>
-        ${svgSparkline(mMargin, '#0ea5e9', 'margin')}
+        ${svgSparkline(mMargin, '#0284c7', 'margin')}
       </div>
-      <div class="kpi-card">
+      <div class="kpi-card kpi-3">
         <div class="kpi-top"><span class="kpi-label">ยอดเฉลี่ยต่อบิล (AOV)</span><div class="kpi-icon"><i data-lucide="shopping-bag"></i></div></div>
         <div class="kpi-val" data-target="${aov.toFixed(2)}" data-fmt="money2">${fmtMoney2(aov)}</div>
         <div class="kpi-sub">เฉลี่ย ${(totalQty / orders.length).toFixed(1)} ชิ้น / บิล</div>
-        ${svgSparkline(mAov, '#f59e0b', 'aov')}
+        ${svgSparkline(mAov, '#d97706', 'aov')}
       </div>
-      <div class="kpi-card">
+      <div class="kpi-card kpi-4">
         <div class="kpi-top"><span class="kpi-label">สัดส่วนบิลสมาชิก</span><div class="kpi-icon"><i data-lucide="user-check"></i></div></div>
         <div class="kpi-val" data-target="${memPct.toFixed(2)}" data-fmt="pct">${fmtPct(memPct)}</div>
         <div class="kpi-sub">สมาชิก ${fmtNum(memOrders)} บิล · Walk-in ${fmtNum(orders.length - memOrders)} บิล</div>
-        ${svgSparkline(mMemPct, '#8b5cf6', 'mem')}
+        ${svgSparkline(mMemPct, '#7c3aed', 'mem')}
       </div>
     `;
     animateKpiValues();
+
+    // Spotlight Strip
+    const bList = RAW.branches.map((b, i) => {
+      const sub = orders.filter((o) => o.branchIdx === i);
+      const s = sub.reduce((a, o) => a + o.sales, 0);
+      const p = sub.reduce((a, o) => a + o.profit, 0);
+      return { ...b, idx: i, sales: s, profit: p, margin: s > 0 ? (p / s) * 100 : 0, eff: s / b.area };
+    }).filter((x) => x.sales > 0);
+    const spotTop = [...bList].sort((a, b) => b.profit - a.profit)[0];
+    const spotEff = [...bList].sort((a, b) => b.eff - a.eff)[0];
+    const spotLow = [...bList].sort((a, b) => a.margin - b.margin)[0];
+    $('spotlight-strip').innerHTML = `
+      <div class="spot-card" data-spot-b="${spotTop.idx}">
+        <div class="spot-left"><div class="spot-badge best"><i data-lucide="trophy"></i></div><div><small>สาขากำไรสูงสุด (Top Performer)</small><strong>${spotTop.code} · ${spotTop.name}</strong></div></div>
+        <div class="spot-right"><strong>${fmtMoney(spotTop.profit)}</strong><span>Margin ${fmtPct(spotTop.margin)}</span></div>
+      </div>
+      <div class="spot-card" data-spot-b="${spotEff.idx}">
+        <div class="spot-left"><div class="spot-badge eff"><i data-lucide="zap"></i></div><div><small>พื้นที่คุ้มค่าสุด (Best Sales/ตร.ม.)</small><strong>${spotEff.code} · ${spotEff.name}</strong></div></div>
+        <div class="spot-right"><strong>${fmtMoney(spotEff.eff)}/ตร.ม.</strong><span>พื้นที่ ${spotEff.area} ตร.ม.</span></div>
+      </div>
+      <div class="spot-card" data-spot-b="${spotLow.idx}">
+        <div class="spot-left"><div class="spot-badge warn"><i data-lucide="alert-circle"></i></div><div><small>สาขาเฝ้าระวัง (Lowest Margin)</small><strong>${spotLow.code} · ${spotLow.name}</strong></div></div>
+        <div class="spot-right"><strong>${fmtPct(spotLow.margin)}</strong><span>ยอดขาย ${fmtMoney(spotLow.sales)}</span></div>
+      </div>
+    `;
+    $('spotlight-strip').querySelectorAll('[data-spot-b]').forEach((el) => {
+      el.addEventListener('click', () => openBranchDrawer(Number(el.dataset.spotB)));
+    });
 
     // Monthly Sales & Profit (Gradient Bars + Smooth Line)
     const th = chartColors();
@@ -426,33 +456,41 @@
       ? `<strong>What:</strong> เดือน <strong>${MONTHS_TH[maxM.i]}</strong> มียอดขายสุทธิ ${fmtMoney(maxM.s)} · <strong>So What:</strong> แสดงผลเฉพาะช่วงเดือนที่เลือก · <strong>Now What:</strong> ขยายช่วงเดือนเพื่อเปรียบเทียบแนวโน้มทั้งปี`
       : `<strong>What:</strong> ยอดขายสูงสุดในเดือน <strong>${MONTHS_TH[maxM.i]}</strong> (${fmtMoney(maxM.s)}) และต่ำสุดในเดือน <strong>${MONTHS_TH[minM.i]}</strong> (${fmtMoney(minM.s)}) · <strong>So What:</strong> มีช่วงพีกชัดเจนตามฤดูกาลและเทศกาล · <strong>Now What:</strong> เตรียมสต็อกและงบโปรโมชันล่วงหน้าก่อนเดือนพีก 1 เดือน`;
 
-    // Channel Mix
+    // Channel Mix (Center-Total Donut)
     const chSales = Array(RAW.channels.length).fill(0);
     orders.forEach((o) => chSales[o.chanIdx] += o.sales);
     const chData = RAW.channels.map((name, i) => ({ name, value: Math.round(chSales[i]) })).filter((d) => d.value > 0);
     const cChan = getChart('chart-overview-channel');
     cChan.setOption({
       tooltip: { trigger: 'item', formatter: '{b}: ฿{c} ({d}%)', backgroundColor: th.tooltipBg, textStyle: { color: th.title } },
+      title: { text: fmtMoney(totalSales), subtext: 'ยอดขายรวม', left: 'center', top: '37%', textStyle: { fontSize: 15, fontWeight: 700, color: th.title }, subtextStyle: { fontSize: 11, color: th.text } },
       legend: { bottom: 0, textStyle: { color: th.text } },
       color: PALETTE,
-      series: [{ type: 'pie', radius: ['48%', '74%'], center: ['50%', '44%'], itemStyle: { borderRadius: 6, borderColor: th.tooltipBg, borderWidth: 2 }, label: { show: false }, data: chData }]
+      series: [{ type: 'pie', radius: ['52%', '76%'], center: ['50%', '44%'], itemStyle: { borderRadius: 7, borderColor: th.tooltipBg, borderWidth: 3 }, label: { show: false }, data: chData }]
     });
     const topCh = [...chData].sort((a, b) => b.value - a.value)[0];
     $('wsn-overview-channel').innerHTML = `<strong>What:</strong> ช่องทางหลักคือ <strong>${topCh.name}</strong> (${fmtMoney(topCh.value)}) · <strong>So What:</strong> ลูกค้ายังพึ่งพาหน้าร้านเป็นหลักแต่ช่องทางดิจิทัลมีโอกาสโต · <strong>Now What:</strong> ผลักดันแคมเปญข้ามช่องทาง (O2O) ผ่าน LINE OA`;
 
-    // Branch Chart
+    // Branch Chart (Gradient + Data Labels)
     const bSales = Array(RAW.branches.length).fill(0), bProfit = Array(RAW.branches.length).fill(0);
     orders.forEach((o) => { bSales[o.branchIdx] += o.sales; bProfit[o.branchIdx] += o.profit; });
     const cBranch = getChart('chart-overview-branch');
     cBranch.setOption({
       tooltip: { trigger: 'axis', backgroundColor: th.tooltipBg, textStyle: { color: th.title } },
       legend: { data: ['ยอดขายสุทธิ', 'กำไรขั้นต้น'], textStyle: { color: th.text } },
-      grid: { left: 65, right: 20, top: 38, bottom: 30 },
+      grid: { left: 65, right: 20, top: 44, bottom: 30 },
       xAxis: { type: 'category', data: RAW.branches.map((b) => b.name), axisLabel: { color: th.text } },
       yAxis: { type: 'value', axisLabel: { color: th.text, formatter: (v) => (v / 1000) + 'k' }, splitLine: { lineStyle: { color: th.grid } } },
       series: [
-        { name: 'ยอดขายสุทธิ', type: 'bar', data: bSales.map((v) => Math.round(v)), itemStyle: { color: '#4f46e5', borderRadius: [5, 5, 0, 0] } },
-        { name: 'กำไรขั้นต้น', type: 'bar', data: bProfit.map((v) => Math.round(v)), itemStyle: { color: '#059669', borderRadius: [5, 5, 0, 0] } }
+        {
+          name: 'ยอดขายสุทธิ', type: 'bar', data: bSales.map((v) => Math.round(v)),
+          label: { show: true, position: 'top', color: th.text, fontSize: 10, formatter: (p) => p.value ? `${Math.round(p.value / 1000)}k` : '' },
+          itemStyle: { borderRadius: [6, 6, 0, 0], color: new window.echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: '#4f46e5' }, { offset: 1, color: '#818cf8' }]) }
+        },
+        {
+          name: 'กำไรขั้นต้น', type: 'bar', data: bProfit.map((v) => Math.round(v)),
+          itemStyle: { borderRadius: [6, 6, 0, 0], color: new window.echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: '#059669' }, { offset: 1, color: '#34d399' }]) }
+        }
       ]
     });
     cBranch.off('click');
@@ -532,11 +570,15 @@
     });
     $('wsn-channel-trend').innerHTML = `<strong>What:</strong> ช่องทางหน้าร้านครองสัดส่วนหลักตลอดทั้งปี ขณะที่ Online และ LINE เติบโตเสริมในช่วงปลายปี · <strong>So What:</strong> ลูกค้าเริ่มคุ้นเคยกับการสั่งผ่าน LINE OA · <strong>Now What:</strong> จัดงบยิงโปรโมชันเฉพาะสมาชิก LINE OA ในปี 2568`;
 
-    // Branch Table with Rank Badges & Progress Bars
-    const sorted = [...bAgg].sort((a, b) => b.sales - a.sales);
+    // Branch Table with Rank Badges, Progress Bars & Sort
+    const enrichedB = bAgg.map((b) => ({ ...b, margin: b.sales > 0 ? (b.profit / b.sales) * 100 : 0, eff: b.sales / b.area }));
+    const sorted = [...enrichedB].sort((a, b) => {
+      const av = a[SORT_B.col], bv = b[SORT_B.col];
+      return typeof av === 'string' ? av.localeCompare(bv) * SORT_B.dir : (av - bv) * SORT_B.dir;
+    });
     const maxBSales = Math.max(...sorted.map((b) => b.sales), 1);
     $('table-branches').querySelector('tbody').innerHTML = sorted.map((b, i) => {
-      const m = b.sales > 0 ? (b.profit / b.sales) * 100 : 0;
+      const m = b.margin;
       const pctW = Math.round((b.sales / maxBSales) * 100);
       return `
         <tr class="clickable" data-branch-idx="${b.idx}">
@@ -553,7 +595,7 @@
           </td>
           <td class="num">${fmtMoney2(b.profit)}</td>
           <td class="num"><span class="pill ${m >= 32 ? 'pill-good' : 'pill-warn'}">${fmtPct(m)}</span></td>
-          <td class="num">${fmtMoney(b.sales / b.area)}</td>
+          <td class="num">${fmtMoney(b.eff)}</td>
           <td><button class="btn btn-outline btn-sm">เจาะลึก</button></td>
         </tr>
       `;
@@ -654,11 +696,16 @@
     });
     $('wsn-discount-impact').innerHTML = `<strong>What:</strong> เมื่อให้ส่วนลด 15–20% ยอดต่อบิล (AOV) อาจสูงขึ้น แต่ <strong>Gross Margin % ลดลงชัดเจน</strong> · <strong>So What:</strong> การลดราคาเกิน 10% กัดกร่อนกำไรขั้นต้น · <strong>Now What:</strong> จำกัดส่วนลดสูงสุดไม่เกิน 10% หรือใช้เงื่อนไขยอดซื้อขั้นต่ำ`;
 
-    // Top 10 Products Table with Rank & Progress Bar
-    const topProds = [...prodAgg].sort((a, b) => b.sales - a.sales).slice(0, 10);
+    // Top 10 Products Table with Rank, Progress Bar & Sort
+    const enrichedP = prodAgg.map((p) => ({ ...p, margin: p.sales > 0 ? (p.profit / p.sales) * 100 : 0 }));
+    const top10Base = [...enrichedP].sort((a, b) => b.sales - a.sales).slice(0, 10);
+    const topProds = [...top10Base].sort((a, b) => {
+      const av = a[SORT_P.col], bv = b[SORT_P.col];
+      return typeof av === 'string' ? av.localeCompare(bv) * SORT_P.dir : (av - bv) * SORT_P.dir;
+    });
     const maxPSales = Math.max(...topProds.map((p) => p.sales), 1);
     $('table-top-products').querySelector('tbody').innerHTML = topProds.map((p, i) => {
-      const m = p.sales > 0 ? (p.profit / p.sales) * 100 : 0;
+      const m = p.margin;
       const pctW = Math.round((p.sales / maxPSales) * 100);
       return `
         <tr>
@@ -861,22 +908,28 @@
       name: c,
       sales: bOrders.filter((o) => o.chanIdx === ci).reduce((s, o) => s + o.sales, 0)
     })).filter((x) => x.sales > 0);
+    const bmSales = Array(12).fill(0);
+    bOrders.forEach((o) => bmSales[o.month - 1] += o.sales);
 
     $('drawer-title').textContent = `สาขา ${b.code} · ${b.name} (${b.province})`;
     $('drawer-body').innerHTML = `
       <div class="kpi-grid" style="grid-template-columns:1fr 1fr">
-        <div class="kpi-card"><div class="kpi-label">ยอดขายสุทธิ</div><div class="kpi-val">${fmtMoney(sales)}</div></div>
-        <div class="kpi-card"><div class="kpi-label">กำไรขั้นต้น</div><div class="kpi-val">${fmtMoney(profit)}</div></div>
-        <div class="kpi-card"><div class="kpi-label">Gross Margin</div><div class="kpi-val">${fmtPct(margin)}</div></div>
-        <div class="kpi-card"><div class="kpi-label">ยอดขาย / ตร.ม.</div><div class="kpi-val">${fmtMoney(sales / b.area)}</div></div>
+        <div class="kpi-card kpi-0"><div class="kpi-label">ยอดขายสุทธิ</div><div class="kpi-val">${fmtMoney(sales)}</div></div>
+        <div class="kpi-card kpi-1"><div class="kpi-label">กำไรขั้นต้น</div><div class="kpi-val">${fmtMoney(profit)}</div></div>
+        <div class="kpi-card kpi-2"><div class="kpi-label">Gross Margin</div><div class="kpi-val">${fmtPct(margin)}</div></div>
+        <div class="kpi-card kpi-3"><div class="kpi-label">ยอดขาย / ตร.ม.</div><div class="kpi-val">${fmtMoney(sales / b.area)}</div></div>
       </div>
       <div class="card">
-        <h4>ข้อมูลสาขา</h4>
+        <h4 style="margin:0 0 8px">แนวโน้มยอดขายรายเดือนของสาขา ${b.name}</h4>
+        <div id="drawer-branch-chart" style="width:100%;height:190px"></div>
+      </div>
+      <div class="card">
+        <h4 style="margin:0 0 6px">ข้อมูลสาขา</h4>
         <p style="margin:0;font-size:0.85rem;color:var(--text-muted)">เปิดบริการ: <strong>${b.open_date}</strong> · พื้นที่: <strong>${b.area} ตร.ม.</strong> · จำนวนบิล (ตามตัวกรอง): <strong>${fmtNum(bOrders.length)}</strong></p>
       </div>
       <div class="card">
-        <h4>ยอดขายแยกตามช่องทางของสาขานี้</h4>
-        <div style="display:grid;gap:8px;margin-top:8px">
+        <h4 style="margin:0 0 6px">ยอดขายแยกตามช่องทางของสาขานี้</h4>
+        <div style="display:grid;gap:8px;margin-top:4px">
           ${chCounts.map((c) => `<div style="display:flex;justify-content:space-between;font-size:0.86rem"><span>${c.name}</span><strong>${fmtMoney2(c.sales)}</strong></div>`).join('')}
         </div>
       </div>
@@ -890,6 +943,20 @@
 
     $('drawer-backdrop').classList.remove('hidden');
     $('drilldown-drawer').classList.remove('hidden');
+    setTimeout(() => {
+      const th = chartColors();
+      const dc = getChart('drawer-branch-chart');
+      if (dc) {
+        dc.setOption({
+          tooltip: { trigger: 'axis', backgroundColor: th.tooltipBg, textStyle: { color: th.title } },
+          grid: { left: 45, right: 12, top: 15, bottom: 25 },
+          xAxis: { type: 'category', data: MONTHS_TH, axisLabel: { color: th.text, fontSize: 10 } },
+          yAxis: { type: 'value', axisLabel: { color: th.text, fontSize: 10, formatter: (v) => (v / 1000) + 'k' }, splitLine: { lineStyle: { color: th.grid } } },
+          series: [{ type: 'line', smooth: true, data: bmSales.map(Math.round), itemStyle: { color: '#4f46e5' }, lineStyle: { width: 3 }, areaStyle: { color: 'rgba(79,70,229,0.16)' } }]
+        }, true);
+        dc.resize();
+      }
+    }, 60);
   }
 
   function closeDrawer() {
@@ -989,6 +1056,27 @@
 
     window.addEventListener('resize', () => {
       Object.values(CHARTS).forEach((c) => c && c.resize());
+    });
+
+    document.querySelectorAll('th[data-sort-b]').forEach((th) => {
+      th.addEventListener('click', () => {
+        const col = th.dataset.sortB;
+        SORT_B = { col, dir: SORT_B.col === col ? -SORT_B.dir : -1 };
+        renderAll();
+      });
+    });
+    document.querySelectorAll('th[data-sort-p]').forEach((th) => {
+      th.addEventListener('click', () => {
+        const col = th.dataset.sortP;
+        SORT_P = { col, dir: SORT_P.col === col ? -SORT_P.dir : -1 };
+        renderAll();
+      });
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
+        e.preventDefault();
+        $('f-search').focus();
+      }
     });
   }
 

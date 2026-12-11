@@ -228,7 +228,7 @@
             <label for="f-search">ค้นหาสินค้า / คำสำคัญ</label>
             <div class="search-wrap">
               <i data-lucide="search"></i>
-              <input id="f-search" type="search" placeholder="เช่น น้ำอัดลม, P0006..." />
+              <input id="f-search" type="search" placeholder="เช่น น้ำอัดลม, P0006... (กด /)" />
             </div>
           </div>
         </div>
@@ -294,6 +294,7 @@
           </div>
 
           <div class="kpi-grid" id="kpi-grid"></div>
+          <div class="spotlight-strip" id="spotlight-strip"></div>
 
           <div class="grid-2-1">
             <div class="card">
@@ -381,15 +382,15 @@
               <table class="data-table" id="table-branches">
                 <thead>
                   <tr>
-                    <th>รหัส</th>
-                    <th>ชื่อสาขา</th>
+                    <th class="sortable" data-sort-b="code">รหัส</th>
+                    <th class="sortable" data-sort-b="name">ชื่อสาขา</th>
                     <th>จังหวัด</th>
-                    <th class="num">พื้นที่ (ตร.ม.)</th>
-                    <th class="num">จำนวนบิล</th>
-                    <th class="num">ยอดขายสุทธิ (฿)</th>
-                    <th class="num">กำไรขั้นต้น (฿)</th>
-                    <th class="num">Margin (%)</th>
-                    <th class="num">ยอดขาย/ตร.ม.</th>
+                    <th class="num sortable" data-sort-b="area">พื้นที่ (ตร.ม.)</th>
+                    <th class="num sortable" data-sort-b="orders">จำนวนบิล</th>
+                    <th class="num sortable" data-sort-b="sales">ยอดขายสุทธิ (฿)</th>
+                    <th class="num sortable" data-sort-b="profit">กำไรขั้นต้น (฿)</th>
+                    <th class="num sortable" data-sort-b="margin">Margin (%)</th>
+                    <th class="num sortable" data-sort-b="eff">ยอดขาย/ตร.ม.</th>
                     <th>เจาะลึก</th>
                   </tr>
                 </thead>
@@ -448,13 +449,13 @@
                 <table class="data-table" id="table-top-products">
                   <thead>
                     <tr>
-                      <th>รหัส</th>
-                      <th>สินค้า</th>
+                      <th class="sortable" data-sort-p="id">รหัส</th>
+                      <th class="sortable" data-sort-p="name">สินค้า</th>
                       <th>หมวด</th>
-                      <th class="num">จำนวนชิ้น</th>
-                      <th class="num">ยอดขาย (฿)</th>
-                      <th class="num">กำไร (฿)</th>
-                      <th class="num">Margin</th>
+                      <th class="num sortable" data-sort-p="qty">จำนวนชิ้น</th>
+                      <th class="num sortable" data-sort-p="sales">ยอดขาย (฿)</th>
+                      <th class="num sortable" data-sort-p="profit">กำไร (฿)</th>
+                      <th class="num sortable" data-sort-p="margin">Margin</th>
                     </tr>
                   </thead>
                   <tbody></tbody>
