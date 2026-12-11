@@ -1,0 +1,52 @@
+{
+  "branches": {
+    "raw_rows": 5,
+    "cleaned_rows": 5,
+    "quarantined_rows": 0
+  },
+  "products": {
+    "raw_rows": 62,
+    "cleaned_rows": 60,
+    "quarantined_rows": 2,
+    "duplicate_product_id_removed": 2,
+    "category_standardized": 13,
+    "cost_price_imputed": 2
+  },
+  "customers": {
+    "raw_rows": 1520,
+    "cleaned_rows": 1519,
+    "quarantined_rows": 1,
+    "gender_standardized_or_unknown": 724,
+    "province_standardized": 197,
+    "birth_date_reformatted_dmy": 301,
+    "birth_date_be_converted": 301,
+    "birth_date_invalid_nulled": 15,
+    "signup_after_cutoff_quarantined": 1,
+    "duplicate_phone_rows_flagged": 40
+  },
+  "orders": {
+    "raw_rows": 6989,
+    "cleaned_rows": 6842,
+    "quarantined_rows": 87,
+    "exact_duplicates_removed": 60,
+    "conflicting_duplicate_rows_quarantined": 16,
+    "be_year_converted": 1032,
+    "outside_2024_cutoff_quarantined": 18,
+    "branch_case_fixed": 50,
+    "invalid_branch_quarantined": 12,
+    "non_member_orders_kept": 2345,
+    "orphan_customer_quarantined": 41,
+    "channel_standardized_or_unknown": 2164,
+    "discount_decimal_to_pct_fixed": 98
+  },
+  "order_items": {
+    "raw_rows": 21052,
+    "cleaned_rows": 20752,
+    "quarantined_rows": 300,
+    "orphan_product_quarantined": 35,
+    "parent_order_quarantined": 221,
+    "invalid_or_outlier_qty_quarantined": 44,
+    "unit_price_symbol_cleaned": 1113,
+    "unit_price_imputed_from_list": 415
+  }
+}

@@ -1,0 +1,3 @@
+product_id,product_name,category,size,list_price,cost_price,quarantine_reason
+P0006,น้ำอัดลม,เครื่องดื่ม,1.25 L,30.0,22.56,duplicate_product_id
+P0025,วุ้นเส้น ,อาหารแห้ง,500 g,35.0,28.28,duplicate_product_id

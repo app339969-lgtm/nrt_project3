@@ -1,0 +1,2 @@
+customer_id,gender,birth_date,province,member_tier,signup_date,phone,quarantine_reason
+C01048,F,2002-01-17,สุรินทร์,Bronze,2025-04-21,087-175-1920,signup_after_2024_cutoff
