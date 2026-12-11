@@ -433,6 +433,28 @@ html, body {
   content: ''; position: absolute; right: -40px; top: -40px; width: 200px; height: 200px;
   border-radius: 50%; background: rgba(255,255,255,0.08); pointer-events: none;
 }
+.hero-banner::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.14) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: shimmerSweep 6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes shimmerSweep {
+  0%, 60% { transform: translateX(-100%); }
+  100% { transform: translateX(120%); }
+}
+.hero-wave {
+  position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 64px;
+  pointer-events: none; opacity: 0.22;
+}
+.hero-wave .wave-1 { fill: #ffffff; animation: waveDrift 9s ease-in-out infinite alternate; }
+.hero-wave .wave-2 { fill: #a7f3d0; animation: waveDrift 12s ease-in-out infinite alternate-reverse; }
+@keyframes waveDrift {
+  0% { transform: translateX(0) scaleY(1); }
+  100% { transform: translateX(-18px) scaleY(1.12); }
+}
+.hero-banner-left { position: relative; z-index: 2; }
 .hero-tag {
   display: inline-flex; align-items: center; gap: 6px;
   font-size: 0.74rem; font-weight: 600; padding: 3px 10px; border-radius: 999px;
@@ -452,6 +474,34 @@ html, body {
 .hero-pill:hover { background: rgba(255,255,255,0.28); transform: translateY(-1px); }
 
 .kpi-spark { width: 100%; height: 34px; margin-top: 8px; display: block; }
+.kpi-spark-line {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: sparkDraw 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes sparkDraw { to { stroke-dashoffset: 0; } }
+
+.tab-view.active .kpi-card { animation: cardRise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.tab-view.active .kpi-0 { animation-delay: 0.03s; }
+.tab-view.active .kpi-1 { animation-delay: 0.08s; }
+.tab-view.active .kpi-2 { animation-delay: 0.13s; }
+.tab-view.active .kpi-3 { animation-delay: 0.18s; }
+.tab-view.active .kpi-4 { animation-delay: 0.23s; }
+.tab-view.active .spot-card { animation: cardRise 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both; }
+.tab-view.active .card { animation: cardRise 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both; }
+@keyframes cardRise {
+  from { opacity: 0; transform: translateY(12px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.drawer:not(.hidden) { animation: drawerSlide 0.32s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes drawerSlide { from { transform: translateX(40px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+.modal:not(.hidden) .modal-card { animation: modalPop 0.28s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes modalPop { from { transform: scale(0.94) translateY(10px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
 .kpi-trend {
   display: inline-flex; align-items: center; gap: 4px;
   font-size: 0.7rem; font-weight: 600; padding: 2px 7px; border-radius: 999px;

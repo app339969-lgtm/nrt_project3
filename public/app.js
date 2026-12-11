@@ -338,7 +338,7 @@
         </linearGradient>
       </defs>
       <path d="${areaPath}" fill="url(#${gradId})"/>
-      <path d="${linePath}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path class="kpi-spark-line" pathLength="100" d="${linePath}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>`;
   }
 
@@ -437,6 +437,7 @@
       series: [
         {
           name: 'ยอดขายสุทธิ (฿)', type: 'bar', data: mSales.map((v) => Math.round(v)),
+          animationDuration: 800, animationEasing: 'cubicOut', animationDelay: (idx) => idx * 45,
           itemStyle: {
             borderRadius: [7, 7, 0, 0],
             color: new window.echarts.graphic.LinearGradient(0, 0, 0, 1, [
@@ -445,7 +446,7 @@
             ])
           }
         },
-        { name: 'กำไรขั้นต้น (฿)', type: 'line', smooth: true, data: mProfit.map((v) => Math.round(v)), itemStyle: { color: '#059669' }, lineStyle: { width: 3 }, areaStyle: { color: 'rgba(5,150,105,0.12)' } }
+        { name: 'กำไรขั้นต้น (฿)', type: 'line', smooth: true, animationDuration: 950, data: mProfit.map((v) => Math.round(v)), itemStyle: { color: '#059669' }, lineStyle: { width: 3 }, areaStyle: { color: 'rgba(5,150,105,0.12)' } }
       ]
     });
 
