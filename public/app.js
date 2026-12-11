@@ -1,0 +1,859 @@
+/* NR Mart 2024 Executive Dashboard Engine */
+(() => {
+  const MONTHS_TH = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  const DAYS_TH = ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อา.'];
+  const TAB_TITLES = {
+    overview: 'ภาพรวมผู้บริหาร (Overview)',
+    branches: 'สาขา & ช่องทาง (Q1, Q4)',
+    seasonality: 'ฤดูกาล & ส่วนลด (Q2, Q3)',
+    customers: 'ลูกค้า & RFM (Q5)',
+    eda: 'สำรวจข้อมูลเชิงลึก (EDA)',
+    quality: 'คุณภาพข้อมูล 4 มิติ & ประสิทธิภาพ'
+  };
+  const PALETTE = ['#4f46e5', '#059669', '#0ea5e9', '#f59e0b', '#ec4899', '#8b5cf6'];
+
+  let RAW = null;
+  let CURRENT_TAB = 'overview';
+  let CHARTS = {};
+  let TELEMETRY = { loadMs: 0, filterMs: 0, chartCount: 14 };
+  let LAST_FILTERED = { orders: [], items: [] };
+
+  const $ = (id) => document.getElementById(id);
+  const fmtMoney = (n) => '฿' + Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  const fmtMoney2 = (n) => '฿' + Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtNum = (n) => Number(n || 0).toLocaleString('th-TH');
+  const fmtPct = (n) => Number(n || 0).toFixed(1) + '%';
+
+  function refreshIcons() {
+    if (window.lucide) window.lucide.createIcons();
+  }
+
+  /* ==================== LOGIN & AUTH ==================== */
+  function initAuth() {
+    const loginScreen = $('login-screen');
+    const appShell = $('app-shell');
+    const loginErr = $('login-error');
+
+    const enterApp = () => {
+      sessionStorage.setItem('nrmart_auth', '1');
+      loginScreen.classList.add('hidden');
+      appShell.classList.remove('hidden');
+      if (!RAW) loadDashboardData();
+      else renderAll();
+    };
+
+    if (sessionStorage.getItem('nrmart_auth') === '1') {
+      enterApp();
+    }
+
+    $('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = $('login-user').value.trim();
+      const p = $('login-pass').value;
+      if (u === 'judge@nrmart.co.th' && p === 'NRMart2024!') {
+        loginErr.classList.add('hidden');
+        enterApp();
+      } else {
+        loginErr.classList.remove('hidden');
+      }
+    });
+
+    $('btn-quick-login').addEventListener('click', () => {
+      $('login-user').value = 'judge@nrmart.co.th';
+      $('login-pass').value = 'NRMart2024!';
+      loginErr.classList.add('hidden');
+      enterApp();
+    });
+
+    $('btn-logout').addEventListener('click', () => {
+      sessionStorage.removeItem('nrmart_auth');
+      appShell.classList.add('hidden');
+      loginScreen.classList.remove('hidden');
+    });
+  }
+
+  /* ==================== UI STATES ==================== */
+  function setUIState(state, errMsg) {
+    $('state-loading').classList.toggle('hidden', state !== 'loading');
+    $('state-empty').classList.toggle('hidden', state !== 'empty');
+    $('state-error').classList.toggle('hidden', state !== 'error');
+    $('dashboard-content').classList.toggle('hidden', state !== 'ready');
+    if (errMsg) $('error-message').textContent = errMsg;
+    if (state === 'ready') {
+      setTimeout(() => Object.values(CHARTS).forEach((c) => c && c.resize()), 50);
+    }
+  }
+
+  /* ==================== DATA LOAD ==================== */
+  async function loadDashboardData() {
+    setUIState('loading');
+    const t0 = performance.now();
+    try {
+      const res = await fetch('/data/dashboard_data.json');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      RAW = await res.json();
+      TELEMETRY.loadMs = Math.round(performance.now() - t0);
+      populateFilters();
+      setUIState('ready');
+      renderAll();
+    } catch (err) {
+      setUIState('error', `ไม่สามารถโหลดข้อมูลได้ (${err.message})`);
+    }
+  }
+
+  function populateFilters() {
+    const ms = $('f-month-start');
+    const me = $('f-month-end');
+    ms.innerHTML = '';
+    me.innerHTML = '';
+    MONTHS_TH.forEach((m, i) => {
+      ms.add(new Option(`${m} 2024`, String(i + 1)));
+      me.add(new Option(`${m} 2024`, String(i + 1)));
+    });
+    ms.value = '1';
+    me.value = '12';
+
+    const fb = $('f-branch');
+    fb.innerHTML = '<option value="all">ทุกสาขา (5 แห่ง)</option>';
+    RAW.branches.forEach((b, i) => fb.add(new Option(`${b.code} · ${b.name}`, String(i))));
+
+    const fc = $('f-channel');
+    fc.innerHTML = '<option value="all">ทุกช่องทาง</option>';
+    RAW.channels.forEach((c, i) => fc.add(new Option(c, String(i))));
+
+    const fcat = $('f-category');
+    fcat.innerHTML = '<option value="all">ทุกหมวด (6 หมวด)</option>';
+    RAW.categories.forEach((c, i) => fcat.add(new Option(c, String(i))));
+  }
+
+  /* ==================== FILTER ENGINE (<10ms) ==================== */
+  function getFilteredData() {
+    const t0 = performance.now();
+    let mStart = Number($('f-month-start').value);
+    let mEnd = Number($('f-month-end').value);
+    if (mStart > mEnd) [mStart, mEnd] = [mEnd, mStart];
+
+    const branchVal = $('f-branch').value;
+    const chanVal = $('f-channel').value;
+    const catVal = $('f-category').value;
+    const memVal = $('f-member').value;
+    const q = $('f-search').value.trim().toLowerCase();
+
+    const prodMatch = new Uint8Array(RAW.products.length);
+    let hasProdFilter = catVal !== 'all' || q !== '';
+    RAW.products.forEach((p, idx) => {
+      const catOk = catVal === 'all' || String(p.catIdx) === catVal;
+      const qOk = q === '' || p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+      prodMatch[idx] = catOk && qOk ? 1 : 0;
+    });
+
+    const orderPassHeader = new Uint8Array(RAW.orders.length);
+    for (let i = 0; i < RAW.orders.length; i++) {
+      const o = RAW.orders[i];
+      if (o[1] < mStart || o[1] > mEnd) continue;
+      if (branchVal !== 'all' && String(o[4]) !== branchVal) continue;
+      if (chanVal !== 'all' && String(o[5]) !== chanVal) continue;
+      if (memVal === 'member' && o[8] !== 1) continue;
+      if (memVal === 'non_member' && o[8] !== 0) continue;
+      orderPassHeader[i] = 1;
+    }
+
+    const filteredItems = [];
+    const orderAgg = new Map(); // oIdx -> {sales, profit, qty}
+
+    for (let i = 0; i < RAW.items.length; i++) {
+      const it = RAW.items[i];
+      const oIdx = it[0];
+      if (!orderPassHeader[oIdx]) continue;
+      if (hasProdFilter && !prodMatch[it[1]]) continue;
+      filteredItems.push(it);
+      let agg = orderAgg.get(oIdx);
+      if (!agg) {
+        agg = { sales: 0, profit: 0, qty: 0 };
+        orderAgg.set(oIdx, agg);
+      }
+      agg.sales += it[3];
+      agg.profit += it[4];
+      agg.qty += it[2];
+    }
+
+    const filteredOrders = [];
+    orderAgg.forEach((agg, oIdx) => {
+      const o = RAW.orders[oIdx];
+      filteredOrders.push({
+        idx: oIdx,
+        id: o[0],
+        month: o[1],
+        dow: o[2],
+        hour: o[3],
+        branchIdx: o[4],
+        chanIdx: o[5],
+        payIdx: o[6],
+        disc: o[7],
+        isMember: o[8],
+        tierIdx: o[9],
+        sales: agg.sales,
+        profit: agg.profit,
+        qty: agg.qty,
+      });
+    });
+
+    TELEMETRY.filterMs = Math.max(1, Math.round(performance.now() - t0));
+    $('perf-text').textContent = `โหลด ${TELEMETRY.loadMs}ms · กรอง ${TELEMETRY.filterMs}ms`;
+    $('filter-summary').textContent = `แสดง ${fmtNum(filteredOrders.length)} บิล · ${fmtNum(filteredItems.length)} รายการสินค้า`;
+
+    LAST_FILTERED = { orders: filteredOrders, items: filteredItems };
+    return LAST_FILTERED;
+  }
+
+  /* ==================== ECHARTS HELPERS ==================== */
+  function getChart(id) {
+    const el = $(id);
+    if (!el || !window.echarts) return null;
+    if (!CHARTS[id]) {
+      CHARTS[id] = window.echarts.init(el);
+    }
+    return CHARTS[id];
+  }
+
+  function chartColors() {
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    return {
+      text: dark ? '#cbd5e1' : '#475569',
+      title: dark ? '#f8fafc' : '#0f172a',
+      grid: dark ? '#263148' : '#e2e8f0',
+      tooltipBg: dark ? '#111827' : '#ffffff',
+      tooltipBorder: dark ? '#334155' : '#cbd5e1',
+    };
+  }
+
+  /* ==================== RENDER ALL ==================== */
+  function renderAll() {
+    if (!RAW) return;
+    const { orders, items } = getFilteredData();
+    if (orders.length === 0) {
+      setUIState('empty');
+      return;
+    }
+    setUIState('ready');
+
+    if (CURRENT_TAB === 'overview') renderOverview(orders, items);
+    if (CURRENT_TAB === 'branches') renderBranchesTab(orders, items);
+    if (CURRENT_TAB === 'seasonality') renderSeasonalityTab(orders, items);
+    if (CURRENT_TAB === 'customers') renderCustomersTab(orders);
+    if (CURRENT_TAB === 'eda') renderEDATab();
+    if (CURRENT_TAB === 'quality') renderQualityTab();
+    refreshIcons();
+  }
+
+  /* ==================== TAB 1: OVERVIEW ==================== */
+  function renderOverview(orders, items) {
+    let totalSales = 0, totalProfit = 0, totalQty = 0, memOrders = 0;
+    orders.forEach((o) => {
+      totalSales += o.sales;
+      totalProfit += o.profit;
+      totalQty += o.qty;
+      if (o.isMember) memOrders++;
+    });
+    const margin = totalSales > 0 ? (totalProfit / totalSales) * 100 : 0;
+    const aov = orders.length > 0 ? totalSales / orders.length : 0;
+    const memPct = orders.length > 0 ? (memOrders / orders.length) * 100 : 0;
+
+    $('kpi-grid').innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">ยอดขายสุทธิ (Net Sales)</span><div class="kpi-icon"><i data-lucide="banknote"></i></div></div>
+        <div class="kpi-val">${fmtMoney(totalSales)}</div>
+        <div class="kpi-sub">จาก ${fmtNum(orders.length)} คำสั่งซื้อ (${fmtNum(items.length)} รายการ)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">กำไรขั้นต้น (Gross Profit)</span><div class="kpi-icon"><i data-lucide="trending-up"></i></div></div>
+        <div class="kpi-val">${fmtMoney(totalProfit)}</div>
+        <div class="kpi-sub">อัตรากำไรขั้นต้นเฉลี่ย ${fmtPct(margin)}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">อัตรากำไรขั้นต้น (Margin)</span><div class="kpi-icon"><i data-lucide="percent"></i></div></div>
+        <div class="kpi-val">${fmtPct(margin)}</div>
+        <div class="kpi-sub">หลังหักส่วนลดและต้นทุนสินค้า</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">ยอดเฉลี่ยต่อบิล (AOV)</span><div class="kpi-icon"><i data-lucide="shopping-bag"></i></div></div>
+        <div class="kpi-val">${fmtMoney2(aov)}</div>
+        <div class="kpi-sub">เฉลี่ย ${(totalQty / orders.length).toFixed(1)} ชิ้น / บิล</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">สัดส่วนบิลสมาชิก</span><div class="kpi-icon"><i data-lucide="user-check"></i></div></div>
+        <div class="kpi-val">${fmtPct(memPct)}</div>
+        <div class="kpi-sub">สมาชิก ${fmtNum(memOrders)} บิล · Walk-in ${fmtNum(orders.length - memOrders)} บิล</div>
+      </div>
+    `;
+
+    // Monthly Sales & Profit
+    const mSales = Array(12).fill(0), mProfit = Array(12).fill(0);
+    orders.forEach((o) => {
+      mSales[o.month - 1] += o.sales;
+      mProfit[o.month - 1] += o.profit;
+    });
+    const th = chartColors();
+    const cMonth = getChart('chart-overview-monthly');
+    cMonth.setOption({
+      tooltip: { trigger: 'axis', backgroundColor: th.tooltipBg, borderColor: th.tooltipBorder, textStyle: { color: th.title } },
+      legend: { data: ['ยอดขายสุทธิ (฿)', 'กำไรขั้นต้น (฿)'], textStyle: { color: th.text } },
+      grid: { left: 60, right: 20, top: 40, bottom: 30 },
+      xAxis: { type: 'category', data: MONTHS_TH, axisLabel: { color: th.text } },
+      yAxis: { type: 'value', axisLabel: { color: th.text, formatter: (v) => (v / 1000) + 'k' }, splitLine: { lineStyle: { color: th.grid } } },
+      series: [
+        { name: 'ยอดขายสุทธิ (฿)', type: 'bar', data: mSales.map((v) => Math.round(v)), itemStyle: { color: '#4f46e5', borderRadius: [6, 6, 0, 0] } },
+        { name: 'กำไรขั้นต้น (฿)', type: 'line', smooth: true, data: mProfit.map((v) => Math.round(v)), itemStyle: { color: '#059669' }, lineStyle: { width: 3 }, areaStyle: { color: 'rgba(5,150,105,0.12)' } }
+      ]
+    });
+
+    const maxMIdx = mSales.indexOf(Math.max(...mSales));
+    const minMIdx = mSales.indexOf(Math.min(...mSales.filter((v) => v > 0)));
+    $('wsn-overview-monthly').innerHTML = `<strong>What:</strong> ยอดขายสูงสุดในเดือน <strong>${MONTHS_TH[maxMIdx]}</strong> (${fmtMoney(mSales[maxMIdx])}) และต่ำสุดในเดือน <strong>${MONTHS_TH[minMIdx]}</strong> (${fmtMoney(mSales[minMIdx])}) · <strong>So What:</strong> มีช่วงพีกชัดเจนตามฤดูกาลและเทศกาล · <strong>Now What:</strong> เตรียมสต็อกและงบโปรโมชันล่วงหน้าก่อนเดือนพีก 1 เดือน`;
+
+    // Channel Mix
+    const chSales = Array(RAW.channels.length).fill(0);
+    orders.forEach((o) => chSales[o.chanIdx] += o.sales);
+    const chData = RAW.channels.map((name, i) => ({ name, value: Math.round(chSales[i]) })).filter((d) => d.value > 0);
+    const cChan = getChart('chart-overview-channel');
+    cChan.setOption({
+      tooltip: { trigger: 'item', formatter: '{b}: ฿{c} ({d}%)', backgroundColor: th.tooltipBg, textStyle: { color: th.title } },
+      legend: { bottom: 0, textStyle: { color: th.text } },
+      color: PALETTE,
+      series: [{ type: 'pie', radius: ['48%', '74%'], center: ['50%', '44%'], itemStyle: { borderRadius: 6, borderColor: th.tooltipBg, borderWidth: 2 }, label: { show: false }, data: chData }]
+    });
+    const topCh = [...chData].sort((a, b) => b.value - a.value)[0];
+    $('wsn-overview-channel').innerHTML = `<strong>What:</strong> ช่องทางหลักคือ <strong>${topCh.name}</strong> (${fmtMoney(topCh.value)}) · <strong>So What:</strong> ลูกค้ายังพึ่งพาหน้าร้านเป็นหลักแต่ช่องทางดิจิทัลมีโอกาสโต · <strong>Now What:</strong> ผลักดันแคมเปญข้ามช่องทาง (O2O) ผ่าน LINE OA`;
+
+    // Branch Chart
+    const bSales = Array(RAW.branches.length).fill(0), bProfit = Array(RAW.branches.length).fill(0);
+    orders.forEach((o) => { bSales[o.branchIdx] += o.sales; bProfit[o.branchIdx] += o.profit; });
+    const cBranch = getChart('chart-overview-branch');
+    cBranch.setOption({
+      tooltip: { trigger: 'axis', backgroundColor: th.tooltipBg, textStyle: { color: th.title } },
+      legend: { data: ['ยอดขายสุทธิ', 'กำไรขั้นต้น'], textStyle: { color: th.text } },
+      grid: { left: 65, right: 20, top: 38, bottom: 30 },
+      xAxis: { type: 'category', data: RAW.branches.map((b) => b.name), axisLabel: { color: th.text } },
+      yAxis: { type: 'value', axisLabel: { color: th.text, formatter: (v) => (v / 1000) + 'k' }, splitLine: { lineStyle: { color: th.grid } } },
+      series: [
+        { name: 'ยอดขายสุทธิ', type: 'bar', data: bSales.map((v) => Math.round(v)), itemStyle: { color: '#4f46e5', borderRadius: [5, 5, 0, 0] } },
+        { name: 'กำไรขั้นต้น', type: 'bar', data: bProfit.map((v) => Math.round(v)), itemStyle: { color: '#059669', borderRadius: [5, 5, 0, 0] } }
+      ]
+    });
+    cBranch.off('click');
+    cBranch.on('click', (p) => openBranchDrawer(p.dataIndex));
+
+    const bestB = bSales.indexOf(Math.max(...bSales));
+    const lowB = bSales.indexOf(Math.min(...bSales));
+    $('wsn-overview-branch').innerHTML = `<strong>What:</strong> <strong>${RAW.branches[bestB].name}</strong> ทำยอดสูงสุด (${fmtMoney(bSales[bestB])}) ส่วน <strong>${RAW.branches[lowB].name}</strong> ต่ำสุด (${fmtMoney(bSales[lowB])}) · <strong>So What:</strong> ขนาดพื้นที่และทำเลส่งผลต่อยอดขายรวม · <strong>Now What:</strong> คลิกแท่งกราฟเพื่อดูประสิทธิภาพต่อ ตร.ม. ของแต่ละสาขา`;
+
+    // Executive Insights (5 Qs summary)
+    $('executive-insights').innerHTML = `
+      <div class="insight-item" data-jump="branches">
+        <h4>Q1 · สาขาเด่น vs สาขาที่ต้องปรับปรุง</h4>
+        <p>สาขา <strong>${RAW.branches[bestB].name}</strong> สร้างยอดขายและกำไรรวมสูงสุด ขณะที่ <strong>${RAW.branches[lowB].name}</strong> มียอดต่ำสุด — คลิกเพื่อดูยอดขาย/ตร.ม. และเจาะลึกสาขา</p>
+      </div>
+      <div class="insight-item" data-jump="seasonality">
+        <h4>Q2 · ฤดูกาลและช่วงพีก</h4>
+        <p>ยอดขายพีกในเดือน <strong>${MONTHS_TH[maxMIdx]}</strong> ควรวางแผนสต็อกหมวดสินค้าขายดีและจัดกะพนักงานตาม Heatmap ช่วงเวลา</p>
+      </div>
+      <div class="insight-item" data-jump="seasonality">
+        <h4>Q3 · ความคุ้มค่าของส่วนลด</h4>
+        <p>ส่วนลดสูงช่วยเพิ่ม AOV แต่กดดัน Gross Margin % ต้องคุมเพดานส่วนลดไม่ให้กระทบกำไรสุทธิ</p>
+      </div>
+      <div class="insight-item" data-jump="customers">
+        <h4>Q5 · กลุ่มลูกค้าที่ควรลงทุนเพิ่ม</h4>
+        <p>กลุ่ม <strong>Champions & Loyal High-Value</strong> สร้างยอดซื้อต่อคนสูงกว่าค่าเฉลี่ยมาก ควรทำแคมเปญรักษาฐานสมาชิกและกระตุ้นกลุ่ม At Risk</p>
+      </div>
+    `;
+    document.querySelectorAll('[data-jump]').forEach((el) => {
+      el.addEventListener('click', () => switchTab(el.getAttribute('data-jump')));
+    });
+  }
+
+  /* ==================== TAB 2: BRANCHES & CHANNELS ==================== */
+  function renderBranchesTab(orders) {
+    const th = chartColors();
+    const bAgg = RAW.branches.map((b, idx) => ({ ...b, idx, orders: 0, sales: 0, profit: 0 }));
+    orders.forEach((o) => {
+      const b = bAgg[o.branchIdx];
+      b.orders++;
+      b.sales += o.sales;
+      b.profit += o.profit;
+    });
+
+    const cEff = getChart('chart-branch-efficiency');
+    cEff.setOption({
+      tooltip: { trigger: 'axis', backgroundColor: th.tooltipBg, textStyle: { color: th.title } },
+      legend: { data: ['ยอดขาย/ตร.ม. (฿)', 'กำไร/ตร.ม. (฿)'], textStyle: { color: th.text } },
+      grid: { left: 60, right: 20, top: 38, bottom: 30 },
+      xAxis: { type: 'category', data: bAgg.map((b) => b.name), axisLabel: { color: th.text } },
+      yAxis: { type: 'value', axisLabel: { color: th.text }, splitLine: { lineStyle: { color: th.grid } } },
+      series: [
+        { name: 'ยอดขาย/ตร.ม. (฿)', type: 'bar', data: bAgg.map((b) => Math.round(b.sales / b.area)), itemStyle: { color: '#0ea5e9', borderRadius: [5, 5, 0, 0] } },
+        { name: 'กำไร/ตร.ม. (฿)', type: 'bar', data: bAgg.map((b) => Math.round(b.profit / b.area)), itemStyle: { color: '#059669', borderRadius: [5, 5, 0, 0] } }
+      ]
+    });
+    const bestEff = [...bAgg].sort((a, b) => (b.sales / b.area) - (a.sales / a.area))[0];
+    $('wsn-branch-eff').innerHTML = `<strong>What:</strong> สาขา <strong>${bestEff.name}</strong> ทำยอดขายต่อพื้นที่สูงสุด (${fmtMoney(bestEff.sales / bestEff.area)}/ตร.ม.) · <strong>So What:</strong> สาขาขนาดเล็กที่บริหารพื้นที่ดีให้ผลตอบแทนต่อ ตร.ม. สูงมาก · <strong>Now What:</strong> นำการจัดเรียงสินค้าของสาขาเด่นไปปรับใช้กับสาขาพื้นที่ใหญ่`;
+
+    // Channel Trend over 12 months
+    const chMonthly = RAW.channels.map(() => Array(12).fill(0));
+    orders.forEach((o) => chMonthly[o.chanIdx][o.month - 1] += o.sales);
+    const cTrend = getChart('chart-channel-trend');
+    cTrend.setOption({
+      tooltip: { trigger: 'axis', backgroundColor: th.tooltipBg, textStyle: { color: th.title } },
+      legend: { data: RAW.channels, textStyle: { color: th.text } },
+      color: PALETTE,
+      grid: { left: 55, right: 20, top: 38, bottom: 30 },
+      xAxis: { type: 'category', data: MONTHS_TH, axisLabel: { color: th.text } },
+      yAxis: { type: 'value', axisLabel: { color: th.text, formatter: (v) => (v / 1000) + 'k' }, splitLine: { lineStyle: { color: th.grid } } },
+      series: RAW.channels.map((ch, ci) => ({
+        name: ch, type: 'line', smooth: true, stack: 'total', areaStyle: { opacity: 0.25 }, data: chMonthly[ci].map((v) => Math.round(v))
+      }))
+    });
+    $('wsn-channel-trend').innerHTML = `<strong>What:</strong> ช่องทางหน้าร้านครองสัดส่วนหลักตลอดทั้งปี ขณะที่ Online และ LINE เติบโตเสริมในช่วงปลายปี · <strong>So What:</strong> ลูกค้าเริ่มคุ้นเคยกับการสั่งผ่าน LINE OA · <strong>Now What:</strong> จัดงบยิงโปรโมชันเฉพาะสมาชิก LINE OA ในปี 2568`;
+
+    // Branch Table
+    const sorted = [...bAgg].sort((a, b) => b.sales - a.sales);
+    $('table-branches').querySelector('tbody').innerHTML = sorted.map((b) => {
+      const m = b.sales > 0 ? (b.profit / b.sales) * 100 : 0;
+      return `
+        <tr class="clickable" data-branch-idx="${b.idx}">
+          <td><code>${b.code}</code></td>
+          <td><strong>${b.name}</strong></td>
+          <td>${b.province}</td>
+          <td class="num">${fmtNum(b.area)}</td>
+          <td class="num">${fmtNum(b.orders)}</td>
+          <td class="num">${fmtMoney2(b.sales)}</td>
+          <td class="num">${fmtMoney2(b.profit)}</td>
+          <td class="num"><span class="pill ${m >= 32 ? 'pill-good' : 'pill-warn'}">${fmtPct(m)}</span></td>
+          <td class="num">${fmtMoney(b.sales / b.area)}</td>
+          <td><button class="btn btn-outline btn-sm">เจาะลึก</button></td>
+        </tr>
+      `;
+    }).join('');
+
+    $('table-branches').querySelectorAll('tr[data-branch-idx]').forEach((tr) => {
+      tr.addEventListener('click', () => openBranchDrawer(Number(tr.getAttribute('data-branch-idx'))));
+    });
+  }
+
+  /* ==================== TAB 3: SEASONALITY & DISCOUNTS ==================== */
+  function renderSeasonalityTab(orders, items) {
+    const th = chartColors();
+    const orderMonth = new Int8Array(RAW.orders.length);
+    RAW.orders.forEach((o, i) => orderMonth[i] = o[1]);
+
+    const catMonth = RAW.categories.map(() => Array(12).fill(0));
+    const prodAgg = RAW.products.map((p) => ({ ...p, qty: 0, sales: 0, profit: 0 }));
+
+    items.forEach((it) => {
+      const m = orderMonth[it[0]] - 1;
+      const p = prodAgg[it[1]];
+      catMonth[p.catIdx][m] += it[3];
+      p.qty += it[2];
+      p.sales += it[3];
+      p.profit += it[4];
+    });
+
+    const cCat = getChart('chart-category-season');
+    cCat.setOption({
+      tooltip: { trigger: 'axis', backgroundColor: th.tooltipBg, textStyle: { color: th.title } },
+      legend: { data: RAW.categories, textStyle: { color: th.text, fontSize: 11 } },
+      color: PALETTE,
+      grid: { left: 55, right: 20, top: 45, bottom: 30 },
+      xAxis: { type: 'category', data: MONTHS_TH, axisLabel: { color: th.text } },
+      yAxis: { type: 'value', axisLabel: { color: th.text, formatter: (v) => (v / 1000) + 'k' }, splitLine: { lineStyle: { color: th.grid } } },
+      series: RAW.categories.map((cat, ci) => ({
+        name: cat, type: 'line', smooth: true, data: catMonth[ci].map((v) => Math.round(v))
+      }))
+    });
+    $('wsn-category-season').innerHTML = `<strong>What:</strong> หมวดสินค้าอุปโภคบริโภคและเครื่องดื่มขยับตัวสูงขึ้นในช่วงเทศกาล · <strong>So What:</strong> ความต้องการสินค้ามีความผันผวนตามฤดูกาล · <strong>Now What:</strong> จัดชุดสินค้า (Bundle) ตามฤดูกาลเพื่อดันยอดขายหมวดรอง`;
+
+    // Time Heatmap (Day of week x Hour)
+    const heat = {};
+    let maxHeat = 1;
+    orders.forEach((o) => {
+      const k = `${o.hour},${o.dow}`;
+      heat[k] = (heat[k] || 0) + 1;
+      if (heat[k] > maxHeat) maxHeat = heat[k];
+    });
+    const hours = Array.from({ length: 16 }, (_, i) => i + 7); // 07:00 - 22:00
+    const heatData = [];
+    hours.forEach((h, hi) => {
+      for (let d = 0; d < 7; d++) {
+        heatData.push([hi, d, heat[`${h},${d}`] || 0]);
+      }
+    });
+    const cHeat = getChart('chart-time-heatmap');
+    cHeat.setOption({
+      tooltip: { position: 'top', formatter: (p) => `${DAYS_TH[p.data[1]]} เวลา ${hours[p.data[0]]}:00 น. — ${p.data[2]} บิล` },
+      grid: { left: 45, right: 20, top: 20, bottom: 45 },
+      xAxis: { type: 'category', data: hours.map((h) => `${h}:00`), axisLabel: { color: th.text, fontSize: 10 } },
+      yAxis: { type: 'category', data: DAYS_TH, axisLabel: { color: th.text } },
+      visualMap: { min: 0, max: maxHeat, show: false, inRange: { color: ['#eef2ff', '#6366f1', '#312e81'] } },
+      series: [{ type: 'heatmap', data: heatData, label: { show: false } }]
+    });
+    $('wsn-time-heatmap').innerHTML = `<strong>What:</strong> ช่วงเวลาหนาแน่นกระจุกตัวในช่วงสายและเย็นวันหยุดสุดสัปดาห์ · <strong>So What:</strong> จัดสรรพนักงานแคชเชียร์ไม่เท่ากันทุกช่วงเวลา · <strong>Now What:</strong> เพิ่มพนักงานช่วง Peak Hours และจัด Flash Deal ช่วงบ่ายวันธรรมดา`;
+
+    // Discount Impact (Q3)
+    const discBuckets = [
+      { label: '0% (ไม่ลด)', min: 0, max: 0, orders: 0, sales: 0, profit: 0 },
+      { label: '1–5%', min: 0.01, max: 5, orders: 0, sales: 0, profit: 0 },
+      { label: '6–10%', min: 5.01, max: 10, orders: 0, sales: 0, profit: 0 },
+      { label: '11–15%', min: 10.01, max: 15, orders: 0, sales: 0, profit: 0 },
+      { label: '16–20%', min: 15.01, max: 100, orders: 0, sales: 0, profit: 0 },
+    ];
+    orders.forEach((o) => {
+      const b = discBuckets.find((bk) => o.disc >= bk.min && o.disc <= bk.max);
+      if (b) { b.orders++; b.sales += o.sales; b.profit += o.profit; }
+    });
+    const cDisc = getChart('chart-discount-impact');
+    cDisc.setOption({
+      tooltip: { trigger: 'axis', backgroundColor: th.tooltipBg, textStyle: { color: th.title } },
+      legend: { data: ['AOV (฿/บิล)', 'Gross Margin (%)'], textStyle: { color: th.text } },
+      grid: { left: 55, right: 50, top: 38, bottom: 30 },
+      xAxis: { type: 'category', data: discBuckets.map((b) => b.label), axisLabel: { color: th.text } },
+      yAxis: [
+        { type: 'value', name: 'AOV (฿)', axisLabel: { color: th.text }, splitLine: { lineStyle: { color: th.grid } } },
+        { type: 'value', name: 'Margin %', axisLabel: { color: th.text, formatter: '{value}%' }, splitLine: { show: false } }
+      ],
+      series: [
+        { name: 'AOV (฿/บิล)', type: 'bar', data: discBuckets.map((b) => b.orders ? Math.round(b.sales / b.orders) : 0), itemStyle: { color: '#4f46e5', borderRadius: [5, 5, 0, 0] } },
+        { name: 'Gross Margin (%)', type: 'line', yAxisIndex: 1, smooth: true, data: discBuckets.map((b) => b.sales ? Number(((b.profit / b.sales) * 100).toFixed(1)) : 0), itemStyle: { color: '#e11d48' }, lineStyle: { width: 3 } }
+      ]
+    });
+    $('wsn-discount-impact').innerHTML = `<strong>What:</strong> เมื่อให้ส่วนลด 15–20% ยอดต่อบิล (AOV) อาจสูงขึ้น แต่ <strong>Gross Margin % ลดลงชัดเจน</strong> · <strong>So What:</strong> การลดราคาเกิน 10% กัดกร่อนกำไรขั้นต้น · <strong>Now What:</strong> จำกัดส่วนลดสูงสุดไม่เกิน 10% หรือใช้เงื่อนไขยอดซื้อขั้นต่ำ`;
+
+    // Top 10 Products Table
+    const topProds = [...prodAgg].sort((a, b) => b.sales - a.sales).slice(0, 10);
+    $('table-top-products').querySelector('tbody').innerHTML = topProds.map((p) => {
+      const m = p.sales > 0 ? (p.profit / p.sales) * 100 : 0;
+      return `
+        <tr>
+          <td><code>${p.id}</code></td>
+          <td><strong>${p.name}</strong></td>
+          <td>${p.category}</td>
+          <td class="num">${fmtNum(p.qty)}</td>
+          <td class="num">${fmtMoney2(p.sales)}</td>
+          <td class="num">${fmtMoney2(p.profit)}</td>
+          <td class="num"><span class="pill ${m >= 30 ? 'pill-good' : 'pill-warn'}">${fmtPct(m)}</span></td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  /* ==================== TAB 4: CUSTOMERS & RFM ==================== */
+  function renderCustomersTab(orders) {
+    const th = chartColors();
+    const rfm = RAW.rfm_segments;
+
+    const cRfm = getChart('chart-rfm-segments');
+    cRfm.setOption({
+      tooltip: { trigger: 'axis', backgroundColor: th.tooltipBg, textStyle: { color: th.title } },
+      grid: { left: 175, right: 25, top: 20, bottom: 30 },
+      xAxis: { type: 'value', axisLabel: { color: th.text, formatter: (v) => (v / 1000) + 'k' }, splitLine: { lineStyle: { color: th.grid } } },
+      yAxis: { type: 'category', data: rfm.map((r) => r.segment.split(' (')[0]), axisLabel: { color: th.text } },
+      series: [{ type: 'bar', data: rfm.map((r) => Math.round(r.sales)), itemStyle: { color: '#4f46e5', borderRadius: [0, 6, 6, 0] } }]
+    });
+    const topSeg = rfm[0];
+    $('wsn-rfm').innerHTML = `<strong>What:</strong> กลุ่ม <strong>${topSeg.segment}</strong> (${fmtNum(topSeg.customers)} คน) สร้างยอดซื้อรวมสูงสุด ${fmtMoney(topSeg.sales)} · <strong>So What:</strong> ลูกค้ากลุ่มนี้คือหัวใจของรายได้ประจำ · <strong>Now What:</strong> ลงทุนงบ CRM รักษากลุ่ม Champions และส่งคูปองดึงกลับกลุ่ม At Risk`;
+
+    // Member Tiers from filtered orders
+    const tierSales = Array(RAW.tiers.length).fill(0);
+    orders.forEach((o) => tierSales[o.tierIdx] += o.sales);
+    const cTier = getChart('chart-member-tiers');
+    cTier.setOption({
+      tooltip: { trigger: 'item', formatter: '{b}: ฿{c} ({d}%)' },
+      legend: { bottom: 0, textStyle: { color: th.text } },
+      color: ['#94a3b8', '#d97706', '#64748b', '#eab308'],
+      series: [{ type: 'pie', radius: ['45%', '72%'], center: ['50%', '44%'], data: RAW.tiers.map((t, i) => ({ name: t, value: Math.round(tierSales[i]) })) }]
+    });
+    $('wsn-member-tiers').innerHTML = `<strong>What:</strong> ยอดขายมาจากทั้งกลุ่ม Non-Member และสมาชิก Bronze/Silver/Gold · <strong>So What:</strong> ยังมีลูกค้า Walk-in จำนวนมากที่ยังไม่ได้สมัครสมาชิก · <strong>Now What:</strong> จัดแคมเปญชวนสมัครสมาชิกหน้าเคาน์เตอร์เพื่อเก็บข้อมูลพฤติกรรมต่อ`;
+
+    // Age x Gender
+    const ag = RAW.demographics.age_gender;
+    const ageKeys = Object.keys(ag);
+    const cAge = getChart('chart-age-gender');
+    cAge.setOption({
+      tooltip: { trigger: 'axis', backgroundColor: th.tooltipBg, textStyle: { color: th.title } },
+      legend: { data: ['หญิง (F)', 'ชาย (M)', 'ไม่ระบุ'], textStyle: { color: th.text } },
+      grid: { left: 45, right: 20, top: 38, bottom: 30 },
+      xAxis: { type: 'category', data: ageKeys, axisLabel: { color: th.text } },
+      yAxis: { type: 'value', axisLabel: { color: th.text }, splitLine: { lineStyle: { color: th.grid } } },
+      series: [
+        { name: 'หญิง (F)', type: 'bar', stack: 'ag', data: ageKeys.map((k) => ag[k].F || 0), itemStyle: { color: '#ec4899' } },
+        { name: 'ชาย (M)', type: 'bar', stack: 'ag', data: ageKeys.map((k) => ag[k].M || 0), itemStyle: { color: '#0ea5e9' } },
+        { name: 'ไม่ระบุ', type: 'bar', stack: 'ag', data: ageKeys.map((k) => ag[k].Unknown || 0), itemStyle: { color: '#94a3b8' } }
+      ]
+    });
+
+    $('table-rfm').querySelector('tbody').innerHTML = rfm.map((r) => `
+      <tr>
+        <td><strong>${r.segment}</strong></td>
+        <td class="num">${fmtNum(r.customers)}</td>
+        <td class="num">${fmtMoney(r.sales)}</td>
+        <td class="num">${fmtMoney2(r.avg_monetary)}</td>
+        <td class="num">${r.avg_recency}</td>
+      </tr>
+    `).join('');
+  }
+
+  /* ==================== TAB 5: EDA ==================== */
+  function renderEDATab() {
+    const th = chartColors();
+    const eda = RAW.eda;
+
+    const cHist = getChart('chart-eda-hist');
+    cHist.setOption({
+      tooltip: { trigger: 'axis', backgroundColor: th.tooltipBg, textStyle: { color: th.title } },
+      grid: { left: 50, right: 20, top: 20, bottom: 55 },
+      xAxis: { type: 'category', data: eda.histograms.order_net_sales.labels, axisLabel: { color: th.text, rotate: 30, fontSize: 10 } },
+      yAxis: { type: 'value', axisLabel: { color: th.text }, splitLine: { lineStyle: { color: th.grid } } },
+      series: [{ type: 'bar', data: eda.histograms.order_net_sales.counts, itemStyle: { color: '#4f46e5', borderRadius: [4, 4, 0, 0] } }]
+    });
+
+    const bNames = Object.keys(eda.boxplots.order_net_sales_by_branch);
+    const bVals = Object.values(eda.boxplots.order_net_sales_by_branch);
+    const cBox = getChart('chart-eda-boxplot');
+    cBox.setOption({
+      tooltip: { trigger: 'item', backgroundColor: th.tooltipBg, textStyle: { color: th.title } },
+      grid: { left: 55, right: 20, top: 25, bottom: 30 },
+      xAxis: { type: 'category', data: bNames, axisLabel: { color: th.text } },
+      yAxis: { type: 'value', axisLabel: { color: th.text }, splitLine: { lineStyle: { color: th.grid } } },
+      series: [{ name: 'ยอดต่อบิล', type: 'boxplot', data: bVals, itemStyle: { color: 'rgba(79,70,229,0.25)', borderColor: '#4f46e5' } }]
+    });
+
+    const corr = eda.correlation;
+    const cData = [];
+    for (let i = 0; i < corr.labels.length; i++) {
+      for (let j = 0; j < corr.labels.length; j++) {
+        cData.push([j, i, corr.matrix[i][j]]);
+      }
+    }
+    const cCorr = getChart('chart-eda-corr');
+    cCorr.setOption({
+      tooltip: { position: 'top', formatter: (p) => `${corr.labels[p.data[1]]} vs ${corr.labels[p.data[0]]}: r = ${p.data[2]}` },
+      grid: { left: 100, right: 20, top: 20, bottom: 55 },
+      xAxis: { type: 'category', data: corr.labels, axisLabel: { color: th.text, rotate: 20, fontSize: 10 } },
+      yAxis: { type: 'category', data: corr.labels, axisLabel: { color: th.text, fontSize: 10 } },
+      visualMap: { min: -1, max: 1, show: false, inRange: { color: ['#e11d48', '#f8fafc', '#059669'] } },
+      series: [{ type: 'heatmap', data: cData, label: { show: true, color: '#0f172a', fontSize: 11 } }]
+    });
+
+    const statNames = {
+      order_net_sales: 'ยอดสุทธิต่อบิล (฿)',
+      order_gross_profit: 'กำไรขั้นต้นต่อบิล (฿)',
+      order_discount_pct: 'ส่วนลดระดับบิล (%)',
+      item_qty: 'จำนวนชิ้นต่อรายการ',
+      item_unit_price: 'ราคาต่อหน่วย (฿)'
+    };
+    $('table-eda-stats').querySelector('tbody').innerHTML = Object.entries(eda.stats).map(([k, s]) => `
+      <tr>
+        <td><strong>${statNames[k] || k}</strong></td>
+        <td class="num">${fmtNum(s.count)}</td>
+        <td class="num">${s.mean.toLocaleString('th-TH')}</td>
+        <td class="num">${s.median.toLocaleString('th-TH')}</td>
+        <td class="num">${s.std.toLocaleString('th-TH')}</td>
+        <td class="num">${s.iqr.toLocaleString('th-TH')}</td>
+        <td class="num">${s.p95.toLocaleString('th-TH')}</td>
+        <td class="num">${s.max.toLocaleString('th-TH')}</td>
+      </tr>
+    `).join('');
+  }
+
+  /* ==================== TAB 6: QUALITY & PERFORMANCE ==================== */
+  function renderQualityTab() {
+    const m = RAW.meta.cleaning_metrics;
+    $('dq-scorecards').innerHTML = `
+      <div class="dq-card"><h4>1. Completeness (ความครบถ้วน)</h4><p>คงบิล Walk-in <strong>${fmtNum(m.orders.non_member_orders_kept)}</strong> บิล, เติมราคาว่าง <strong>${fmtNum(m.order_items.unit_price_imputed_from_list)}</strong> รายการ, เติมต้นทุนสินค้า <strong>${m.products.cost_price_imputed}</strong> รายการ</p></div>
+      <div class="dq-card"><h4>2. Accuracy (ความถูกต้อง)</h4><p>แปลงปี พ.ศ. <strong>${fmtNum(m.orders.be_year_converted + m.customers.birth_date_be_converted)}</strong> จุด, แก้ส่วนลดทศนิยม <strong>${m.orders.discount_decimal_to_pct_fixed}</strong> บิล, ล้าง ฿/บาท <strong>${fmtNum(m.order_items.unit_price_symbol_cleaned)}</strong> รายการ</p></div>
+      <div class="dq-card"><h4>3. Consistency (ความสอดคล้อง)</h4><p>ลบซ้ำเป๊ะ <strong>${m.orders.exact_duplicates_removed}</strong>, แยกบิลขัดแย้ง <strong>${m.orders.conflicting_duplicate_rows_quarantined}</strong>, ปรับชื่อช่องทางขาย <strong>${fmtNum(m.orders.channel_standardized_or_unknown)}</strong> บิล, FK Match 100%</p></div>
+      <div class="dq-card"><h4>4. Timeliness (ความทันเวลา)</h4><p>แยกบิลเกิน Cutoff 31 ธ.ค. 2024 ออก <strong>${m.orders.outside_2024_cutoff_quarantined}</strong> บิล และสมาชิกสมัครปี 2025 ออก <strong>${m.customers.signup_after_cutoff_quarantined}</strong> ราย</p></div>
+    `;
+
+    const tblNames = ['branches', 'products', 'customers', 'orders', 'order_items'];
+    $('table-dq-before-after').querySelector('tbody').innerHTML = tblNames.map((t) => {
+      const r = m[t];
+      const pct = ((r.cleaned_rows / r.raw_rows) * 100).toFixed(2);
+      return `
+        <tr>
+          <td><code>${t}.csv</code></td>
+          <td class="num">${fmtNum(r.raw_rows)}</td>
+          <td class="num"><strong>${fmtNum(r.cleaned_rows)}</strong></td>
+          <td class="num">${fmtNum(r.exact_duplicates_removed || 0)}</td>
+          <td class="num">${fmtNum(r.quarantined_rows)}</td>
+          <td class="num"><span class="pill pill-good">${pct}%</span></td>
+        </tr>
+      `;
+    }).join('');
+
+    $('perf-telemetry').innerHTML = `
+      <div class="perf-stat"><small>Initial Data Load Time</small><strong>${TELEMETRY.loadMs} ms</strong></div>
+      <div class="perf-stat"><small>Live Filter Latency</small><strong>${TELEMETRY.filterMs} ms</strong></div>
+      <div class="perf-stat"><small>Pre-joined Payload Size</small><strong>805.7 KB</strong></div>
+      <div class="perf-stat"><small>Active Interactive Charts</small><strong>${TELEMETRY.chartCount} กราฟ</strong></div>
+    `;
+
+    const q = $('f-search').value.trim().toLowerCase();
+    const dictRows = RAW.data_dictionary.filter((d) => !q || d.table.includes(q) || d.field.toLowerCase().includes(q) || d.desc.toLowerCase().includes(q));
+    $('table-dictionary').querySelector('tbody').innerHTML = dictRows.map((d) => `
+      <tr>
+        <td><code>${d.table}</code></td>
+        <td><strong><code>${d.field}</code></strong></td>
+        <td>${d.type}</td>
+        <td>${d.desc}</td>
+      </tr>
+    `).join('');
+  }
+
+  /* ==================== DRILL-DOWN DRAWER ==================== */
+  function openBranchDrawer(bIdx) {
+    const b = RAW.branches[bIdx];
+    if (!b) return;
+    const { orders } = LAST_FILTERED;
+    const bOrders = orders.filter((o) => o.branchIdx === bIdx);
+    const sales = bOrders.reduce((s, o) => s + o.sales, 0);
+    const profit = bOrders.reduce((s, o) => s + o.profit, 0);
+    const margin = sales > 0 ? (profit / sales) * 100 : 0;
+
+    const chCounts = RAW.channels.map((c, ci) => ({
+      name: c,
+      sales: bOrders.filter((o) => o.chanIdx === ci).reduce((s, o) => s + o.sales, 0)
+    })).filter((x) => x.sales > 0);
+
+    $('drawer-title').textContent = `สาขา ${b.code} · ${b.name} (${b.province})`;
+    $('drawer-body').innerHTML = `
+      <div class="kpi-grid" style="grid-template-columns:1fr 1fr">
+        <div class="kpi-card"><div class="kpi-label">ยอดขายสุทธิ</div><div class="kpi-val">${fmtMoney(sales)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">กำไรขั้นต้น</div><div class="kpi-val">${fmtMoney(profit)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Gross Margin</div><div class="kpi-val">${fmtPct(margin)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">ยอดขาย / ตร.ม.</div><div class="kpi-val">${fmtMoney(sales / b.area)}</div></div>
+      </div>
+      <div class="card">
+        <h4>ข้อมูลสาขา</h4>
+        <p style="margin:0;font-size:0.85rem;color:var(--text-muted)">เปิดบริการ: <strong>${b.open_date}</strong> · พื้นที่: <strong>${b.area} ตร.ม.</strong> · จำนวนบิล (ตามตัวกรอง): <strong>${fmtNum(bOrders.length)}</strong></p>
+      </div>
+      <div class="card">
+        <h4>ยอดขายแยกตามช่องทางของสาขานี้</h4>
+        <div style="display:grid;gap:8px;margin-top:8px">
+          ${chCounts.map((c) => `<div style="display:flex;justify-content:space-between;font-size:0.86rem"><span>${c.name}</span><strong>${fmtMoney2(c.sales)}</strong></div>`).join('')}
+        </div>
+      </div>
+      <button class="btn btn-primary" id="btn-filter-this-branch">กรองทั้งแดชบอร์ดเฉพาะสาขานี้</button>
+    `;
+    $('btn-filter-this-branch').addEventListener('click', () => {
+      $('f-branch').value = String(bIdx);
+      closeDrawer();
+      renderAll();
+    });
+
+    $('drawer-backdrop').classList.remove('hidden');
+    $('drilldown-drawer').classList.remove('hidden');
+  }
+
+  function closeDrawer() {
+    $('drawer-backdrop').classList.add('hidden');
+    $('drilldown-drawer').classList.add('hidden');
+  }
+
+  /* ==================== NAVIGATION & ACTIONS ==================== */
+  function switchTab(tab) {
+    CURRENT_TAB = tab;
+    document.querySelectorAll('.nav-item').forEach((btn) => btn.classList.toggle('active', btn.dataset.tab === tab));
+    document.querySelectorAll('.tab-view').forEach((sec) => sec.classList.toggle('active', sec.id === `tab-${tab}`));
+    $('bc-current').textContent = TAB_TITLES[tab] || tab;
+    $('sidebar').classList.remove('open');
+    renderAll();
+  }
+
+  function resetFilters() {
+    $('f-month-start').value = '1';
+    $('f-month-end').value = '12';
+    $('f-branch').value = 'all';
+    $('f-channel').value = 'all';
+    $('f-category').value = 'all';
+    $('f-member').value = 'all';
+    $('f-search').value = '';
+    renderAll();
+  }
+
+  function exportFilteredCSV() {
+    const { orders } = LAST_FILTERED;
+    if (!orders.length) return;
+    const header = ['order_id', 'month', 'branch', 'channel', 'discount_pct', 'is_member', 'net_sales', 'gross_profit', 'qty'];
+    const lines = [header.join(',')];
+    orders.forEach((o) => {
+      lines.push([
+        o.id,
+        o.month,
+        RAW.branches[o.branchIdx].name,
+        RAW.channels[o.chanIdx],
+        o.disc,
+        o.isMember ? 'Member' : 'Non-Member',
+        o.sales.toFixed(2),
+        o.profit.toFixed(2),
+        o.qty
+      ].join(','));
+    });
+    const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `nr_mart_2024_filtered_${orders.length}_orders.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function initEvents() {
+    document.querySelectorAll('.nav-item').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.querySelector('.bc-root').addEventListener('click', () => switchTab('overview'));
+
+    ['f-month-start', 'f-month-end', 'f-branch', 'f-channel', 'f-category', 'f-member'].forEach((id) => {
+      $(id).addEventListener('change', renderAll);
+    });
+    $('f-search').addEventListener('input', renderAll);
+    $('btn-reset-filters').addEventListener('click', resetFilters);
+    $('btn-empty-reset').addEventListener('click', resetFilters);
+    $('btn-error-retry').addEventListener('click', loadDashboardData);
+    $('btn-export-csv').addEventListener('click', exportFilteredCSV);
+    $('btn-print').addEventListener('click', () => window.print());
+
+    $('btn-theme-toggle').addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      $('theme-icon').setAttribute('data-lucide', isDark ? 'moon' : 'sun');
+      refreshIcons();
+      renderAll();
+    });
+
+    $('btn-open-sidebar').addEventListener('click', () => $('sidebar').classList.add('open'));
+    $('btn-close-sidebar').addEventListener('click', () => $('sidebar').classList.remove('open'));
+    $('btn-close-drawer').addEventListener('click', closeDrawer);
+    $('drawer-backdrop').addEventListener('click', closeDrawer);
+
+    $('btn-open-guide').addEventListener('click', () => $('guide-modal').classList.remove('hidden'));
+    $('btn-close-guide').addEventListener('click', () => $('guide-modal').classList.add('hidden'));
+    document.querySelectorAll('[data-test-state]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const st = btn.dataset.testState;
+        $('guide-modal').classList.add('hidden');
+        if (st === 'normal') renderAll();
+        else setUIState(st);
+      });
+    });
+
+    window.addEventListener('resize', () => {
+      Object.values(CHARTS).forEach((c) => c && c.resize());
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    refreshIcons();
+    initEvents();
+    initAuth();
+  });
+})();

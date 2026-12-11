@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NR Mart 2024 · Executive Analytics Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" defer></script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <!-- ==================== LOGIN GATE (Rubric 3.5.5) ==================== -->
+  <section id="login-screen" class="login-screen">
+    <div class="login-bg-orb orb-1"></div>
+    <div class="login-bg-orb orb-2"></div>
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-badge">NR</div>
+        <div>
+          <h1>NR Mart Analytics 2024</h1>
+          <p>ระบบแดชบอร์ดสนับสนุนการตัดสินใจงบประมาณปี 2568</p>
+        </div>
+      </div>
+
+      <div class="judge-box">
+        <div class="judge-box-title">
+          <i data-lucide="shield-check"></i>
+          <span>บัญชีทดสอบสำหรับคณะกรรมการ (Judge Access)</span>
+        </div>
+        <div class="judge-creds">
+          <div><span>Username:</span> <code>judge@nrmart.co.th</code></div>
+          <div><span>Password:</span> <code>NRMart2024!</code></div>
+          <div><span>สิทธิ์:</span> <code>Executive / Evaluator (Full Access)</code></div>
+        </div>
+      </div>
+
+      <form id="login-form" class="login-form">
+        <div class="form-group">
+          <label for="login-user">อีเมล / ชื่อผู้ใช้</label>
+          <input id="login-user" type="text" value="judge@nrmart.co.th" required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="login-pass">รหัสผ่าน</label>
+          <input id="login-pass" type="password" value="NRMart2024!" required autocomplete="current-password" />
+        </div>
+        <div id="login-error" class="login-error hidden">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (ใช้ judge@nrmart.co.th / NRMart2024!)</div>
+        <button type="submit" class="btn btn-primary btn-full">
+          <i data-lucide="log-in"></i>
+          <span>เข้าสู่ระบบแดชบอร์ด</span>
+        </button>
+        <button type="button" id="btn-quick-login" class="btn btn-outline btn-full">
+          <i data-lucide="zap"></i>
+          <span>1-Click เข้าใช้งานทันที (บัญชีกรรมการ)</span>
+        </button>
+      </form>
+
+      <div class="login-footer">
+        <span>ชุดฝึกซ้อมการแข่งขันทักษะการวิเคราะห์ข้อมูล ปวช. (รายการที่ 59)</span>
+        <span>ข้อมูลตัดถึง: 2024-12-31 23:59 น.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-badge">NR</div>
+        <div class="brand-text">
+          <strong>NR Mart BI</strong>
+          <span>FY 2024 · งบปี 2568</span>
+        </div>
+        <button id="btn-close-sidebar" class="icon-btn mobile-only" aria-label="ปิดเมนู">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="เมนูหลัก">
+        <div class="nav-label">มุมมองวิเคราะห์</div>
+        <button class="nav-item active" data-tab="overview">
+          <i data-lucide="layout-dashboard"></i>
+          <span>ภาพรวมผู้บริหาร</span>
+        </button>
+        <button class="nav-item" data-tab="branches">
+          <i data-lucide="store"></i>
+          <span>สาขา &amp; ช่องทาง (Q1, Q4)</span>
+        </button>
+        <button class="nav-item" data-tab="seasonality">
+          <i data-lucide="calendar-range"></i>
+          <span>ฤดูกาล &amp; ส่วนลด (Q2, Q3)</span>
+        </button>
+        <button class="nav-item" data-tab="customers">
+          <i data-lucide="users"></i>
+          <span>ลูกค้า &amp; RFM (Q5)</span>
+        </button>
+        <div class="nav-label">การตรวจสอบ &amp; สถิติ</div>
+        <button class="nav-item" data-tab="eda">
+          <i data-lucide="bar-chart-3"></i>
+          <span>สำรวจข้อมูลเชิงลึก (EDA)</span>
+        </button>
+        <button class="nav-item" data-tab="quality">
+          <i data-lucide="shield-check"></i>
+          <span>คุณภาพข้อมูล 4 มิติ &amp; ระบบ</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="cutoff-pill">
+          <span class="dot-live"></span>
+          <div>
+            <small>ข้อมูลตัดถึง</small>
+            <strong>2024-12-31 23:59</strong>
+          </div>
+        </div>
+        <button id="btn-open-guide" class="btn btn-ghost btn-full">
+          <i data-lucide="book-open"></i>
+          <span>Quick Guide &amp; ทดสอบสถานะ</span>
+        </button>
+        <button id="btn-logout" class="btn btn-ghost btn-full text-danger">
+          <i data-lucide="log-out"></i>
+          <span>ออกจากระบบ</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-area">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-open-sidebar" class="icon-btn mobile-only" aria-label="เปิดเมนู">
+            <i data-lucide="menu"></i>
+          </button>
+          <div class="breadcrumb" id="breadcrumb">
+            <span class="bc-root" data-tab="overview">NR Mart 2024</span>
+            <i data-lucide="chevron-right"></i>
+            <span class="bc-current" id="bc-current">ภาพรวมผู้บริหาร (Overview)</span>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="perf-chip" id="perf-chip" title="เวลาประมวลผลตัวกรองล่าสุด">
+            <i data-lucide="gauge"></i>
+            <span id="perf-text">พร้อมใช้งาน</span>
+          </div>
+          <button id="btn-export-csv" class="btn btn-outline btn-sm" title="ส่งออกข้อมูลที่กรองอยู่เป็นไฟล์ CSV">
+            <i data-lucide="download"></i>
+            <span>ส่งออก CSV</span>
+          </button>
+          <button id="btn-print" class="btn btn-outline btn-sm" title="พิมพ์หรือบันทึกเป็น PDF">
+            <i data-lucide="printer"></i>
+            <span>PDF</span>
+          </button>
+          <button id="btn-theme-toggle" class="icon-btn" title="สลับโหมดสี สว่าง/มืด" aria-label="สลับโหมดสี">
+            <i data-lucide="moon" id="theme-icon"></i>
+          </button>
+          <div class="user-pill">
+            <span class="avatar">J</span>
+            <span class="user-name">Judge</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Global Filter Bar -->
+      <section class="filter-bar" aria-label="ตัวกรองข้อมูล">
+        <div class="filter-controls">
+          <div class="filter-field">
+            <label for="f-month-start">ตั้งแต่เดือน</label>
+            <select id="f-month-start"></select>
+          </div>
+          <div class="filter-field">
+            <label for="f-month-end">ถึงเดือน</label>
+            <select id="f-month-end"></select>
+          </div>
+          <div class="filter-field">
+            <label for="f-branch">สาขา</label>
+            <select id="f-branch"><option value="all">ทุกสาขา (5 แห่ง)</option></select>
+          </div>
+          <div class="filter-field">
+            <label for="f-channel">ช่องทางขาย</label>
+            <select id="f-channel"><option value="all">ทุกช่องทาง</option></select>
+          </div>
+          <div class="filter-field">
+            <label for="f-category">หมวดสินค้า</label>
+            <select id="f-category"><option value="all">ทุกหมวด (6 หมวด)</option></select>
+          </div>
+          <div class="filter-field">
+            <label for="f-member">กลุ่มลูกค้า</label>
+            <select id="f-member">
+              <option value="all">ทั้งหมด</option>
+              <option value="member">สมาชิกเท่านั้น</option>
+              <option value="non_member">ไม่ใช่สมาชิก (Walk-in)</option>
+            </select>
+          </div>
+          <div class="filter-field filter-search">
+            <label for="f-search">ค้นหาสินค้า / คำสำคัญ</label>
+            <div class="search-wrap">
+              <i data-lucide="search"></i>
+              <input id="f-search" type="search" placeholder="เช่น น้ำอัดลม, P0006..." />
+            </div>
+          </div>
+        </div>
+        <div class="filter-meta">
+          <span id="filter-summary">แสดงทั้งหมด 6,842 บิล · 20,752 รายการ</span>
+          <button id="btn-reset-filters" class="btn btn-ghost btn-sm">
+            <i data-lucide="rotate-ccw"></i>
+            <span>รีเซ็ตตัวกรอง</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- UI States (Loading / Empty / Error) -->
+      <div id="state-loading" class="state-box hidden">
+        <div class="skeleton-grid">
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+        </div>
+        <div class="skeleton-chart"></div>
+        <p class="state-caption">กำลังโหลดและประมวลผลข้อมูล NR Mart ปี 2024...</p>
+      </div>
+
+      <div id="state-empty" class="state-panel hidden">
+        <div class="state-icon empty"><i data-lucide="search-x"></i></div>
+        <h3>ไม่พบข้อมูลที่ตรงกับเงื่อนไขตัวกรอง</h3>
+        <p>ลองขยายช่วงเดือน ลบคำค้นหา หรือรีเซ็ตตัวกรองเพื่อกลับไปดูภาพรวมทั้งหมด</p>
+        <button id="btn-empty-reset" class="btn btn-primary">
+          <i data-lucide="rotate-ccw"></i>
+          <span>รีเซ็ตตัวกรองทั้งหมด</span>
+        </button>
+      </div>
+
+      <div id="state-error" class="state-panel hidden">
+        <div class="state-icon error"><i data-lucide="alert-triangle"></i></div>
+        <h3>เกิดข้อผิดพลาดในการโหลดข้อมูล</h3>
+        <p id="error-message">ไม่สามารถเชื่อมต่อไฟล์ข้อมูลแดชบอร์ดได้ กรุณาลองใหม่อีกครั้ง</p>
+        <button id="btn-error-retry" class="btn btn-primary">
+          <i data-lucide="refresh-cw"></i>
+          <span>ลองโหลดใหม่</span>
+        </button>
+      </div>
+
+      <!-- ==================== VIEWPORT CONTENT ==================== -->
+      <main id="dashboard-content" class="dashboard-content hidden">
+        <!-- TAB 1: OVERVIEW -->
+        <section id="tab-overview" class="tab-view active">
+          <div class="kpi-grid" id="kpi-grid"></div>
+
+          <div class="grid-2-1">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>แนวโน้มยอดขายสุทธิและกำไรขั้นต้นรายเดือน (ปี 2024)</h3>
+                  <p class="card-sub">คลิกที่จุดข้อมูลหรือแท่งกราฟเพื่อดูรายละเอียดเพิ่มเติม · หน่วย: บาท</p>
+                </div>
+                <span class="badge">Overview → Detail</span>
+              </div>
+              <div id="chart-overview-monthly" class="chart-box"></div>
+              <div class="wsn-box" id="wsn-overview-monthly"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>สัดส่วนยอดขายตามช่องทาง</h3>
+                  <p class="card-sub">เปรียบเทียบ หน้าร้าน / Online / LINE / Unknown</p>
+                </div>
+              </div>
+              <div id="chart-overview-channel" class="chart-box"></div>
+              <div class="wsn-box" id="wsn-overview-channel"></div>
+            </div>
+          </div>
+
+          <div class="grid-1-1">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>ผลการดำเนินงานรายสาขา (คลิกสาขาเพื่อ Drill-down)</h3>
+                  <p class="card-sub">เปรียบเทียบยอดขายสุทธิ กำไรขั้นต้น และอัตรากำไรขั้นต้น (%)</p>
+                </div>
+              </div>
+              <div id="chart-overview-branch" class="chart-box"></div>
+              <div class="wsn-box" id="wsn-overview-branch"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>สรุปข้อค้นพบสำคัญสำหรับผู้บริหาร (Executive Insights)</h3>
+                  <p class="card-sub">รูปแบบ What → So What → Now What เพื่อวางแผนงบปี 2568</p>
+                </div>
+              </div>
+              <div class="insights-list" id="executive-insights"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: BRANCHES & CHANNELS (Q1 & Q4) -->
+        <section id="tab-branches" class="tab-view">
+          <div class="grid-1-1">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>ประสิทธิภาพพื้นที่ขาย: ยอดขาย และ กำไร ต่อ ตร.ม. (Q1)</h3>
+                  <p class="card-sub">วัดความคุ้มค่าของพื้นที่สาขา (`floor_area_sqm`)</p>
+                </div>
+              </div>
+              <div id="chart-branch-efficiency" class="chart-box"></div>
+              <div class="wsn-box" id="wsn-branch-eff"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>การเปลี่ยนแปลงช่องทางขายตลอดปี 2024 (Q4)</h3>
+                  <p class="card-sub">สัดส่วน % ยอดขายรายเดือนแยกตามช่องทาง</p>
+                </div>
+              </div>
+              <div id="chart-channel-trend" class="chart-box"></div>
+              <div class="wsn-box" id="wsn-channel-trend"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>ตารางจัดอันดับสาขา (คลิกแถวเพื่อเจาะลึกข้อมูลสาขา)</h3>
+                <p class="card-sub">ตัวเลขตรงกัน 100% กับกราฟและแหล่งข้อมูลเดียวกัน</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="table-branches">
+                <thead>
+                  <tr>
+                    <th>รหัส</th>
+                    <th>ชื่อสาขา</th>
+                    <th>จังหวัด</th>
+                    <th class="num">พื้นที่ (ตร.ม.)</th>
+                    <th class="num">จำนวนบิล</th>
+                    <th class="num">ยอดขายสุทธิ (฿)</th>
+                    <th class="num">กำไรขั้นต้น (฿)</th>
+                    <th class="num">Margin (%)</th>
+                    <th class="num">ยอดขาย/ตร.ม.</th>
+                    <th>เจาะลึก</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: SEASONALITY & DISCOUNTS (Q2 & Q3) -->
+        <section id="tab-seasonality" class="tab-view">
+          <div class="grid-1-1">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>ยอดขายหมวดสินค้าตามฤดูกาลรายเดือน (Q2)</h3>
+                  <p class="card-sub">ติดตามหมวดสินค้าที่ขึ้นลงตามช่วงเทศกาล/ฤดูกาล</p>
+                </div>
+              </div>
+              <div id="chart-category-season" class="chart-box"></div>
+              <div class="wsn-box" id="wsn-category-season"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>ช่วงเวลาขายดี: วันในสัปดาห์ × ชั่วโมง (Heatmap)</h3>
+                  <p class="card-sub">ช่วยวางแผนจัดกะพนักงานและโปรโมชัน</p>
+                </div>
+              </div>
+              <div id="chart-time-heatmap" class="chart-box"></div>
+              <div class="wsn-box" id="wsn-time-heatmap"></div>
+            </div>
+          </div>
+
+          <div class="grid-1-1">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>ความคุ้มค่าของนโยบายส่วนลด (Q3)</h3>
+                  <p class="card-sub">เปรียบเทียบ AOV และ Gross Margin % ตามระดับส่วนลด</p>
+                </div>
+              </div>
+              <div id="chart-discount-impact" class="chart-box"></div>
+              <div class="wsn-box" id="wsn-discount-impact"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Top 10 สินค้ายอดนิยม (เรียงตามยอดขายสุทธิ)</h3>
+                  <p class="card-sub">แสดงยอดขาย กำไรขั้นต้น และ Margin % รายสินค้า</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table" id="table-top-products">
+                  <thead>
+                    <tr>
+                      <th>รหัส</th>
+                      <th>สินค้า</th>
+                      <th>หมวด</th>
+                      <th class="num">จำนวนชิ้น</th>
+                      <th class="num">ยอดขาย (฿)</th>
+                      <th class="num">กำไร (฿)</th>
+                      <th class="num">Margin</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: CUSTOMERS & RFM (Q5) -->
+        <section id="tab-customers" class="tab-view">
+          <div class="grid-1-1">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>กลุ่มลูกค้า RFM Segmentation (Q5)</h3>
+                  <p class="card-sub">แบ่งกลุ่มสมาชิกจากความล่าสุด (R), ความถี่ (F), และยอดซื้อสะสม (M)</p>
+                </div>
+              </div>
+              <div id="chart-rfm-segments" class="chart-box"></div>
+              <div class="wsn-box" id="wsn-rfm"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>เปรียบเทียบยอดขายตามระดับสมาชิก &amp; Non-Member</h3>
+                  <p class="card-sub">Gold / Silver / Bronze เทียบกับลูกค้าทั่วไป</p>
+                </div>
+              </div>
+              <div id="chart-member-tiers" class="chart-box"></div>
+              <div class="wsn-box" id="wsn-member-tiers"></div>
+            </div>
+          </div>
+
+          <div class="grid-1-1">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>โครงสร้างสมาชิกตามช่วงอายุและเพศ</h3>
+                  <p class="card-sub">ฐานสมาชิก 1,519 ราย (หลังจากคลีนข้อมูลแล้ว)</p>
+                </div>
+              </div>
+              <div id="chart-age-gender" class="chart-box"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>แผนการตลาดแนะนำแยกตามกลุ่ม RFM</h3>
+                  <p class="card-sub">แนวทางใช้งบการตลาดปี 2568 ให้คุ้มค่าที่สุด</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table" id="table-rfm">
+                  <thead>
+                    <tr>
+                      <th>กลุ่มลูกค้า (RFM)</th>
+                      <th class="num">จำนวนคน</th>
+                      <th class="num">ยอดซื้อรวม (฿)</th>
+                      <th class="num">ยอดเฉลี่ย/คน</th>
+                      <th class="num">ห่างล่าสุด (วัน)</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: EDA & DISTRIBUTIONS (3.5.2 & 3.5.3.1.3) -->
+        <section id="tab-eda" class="tab-view">
+          <div class="grid-1-1">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>การกระจายยอดสุทธิต่อบิล (Histogram)</h3>
+                  <p class="card-sub">แสดงลักษณะการกระจายตัวแบบเบ้ขวา (Right-skewed) ของยอดซื้อ</p>
+                </div>
+              </div>
+              <div id="chart-eda-hist" class="chart-box"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>การกระจายยอดบิลแยกตามสาขา (Boxplot)</h3>
+                  <p class="card-sub">แสดงค่า Min, Q1, Median, Q3, Max ของแต่ละสาขา</p>
+                </div>
+              </div>
+              <div id="chart-eda-boxplot" class="chart-box"></div>
+            </div>
+          </div>
+
+          <div class="grid-1-1">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>ความสัมพันธ์ระหว่างตัวแปร (Correlation Heatmap)</h3>
+                  <p class="card-sub">ค่าสหสัมพันธ์เพียร์สัน (r) ระหว่างตัวแปรหลัก</p>
+                </div>
+              </div>
+              <div id="chart-eda-corr" class="chart-box"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>สถิติเชิงพรรณนาของตัวแปรสำคัญ (Descriptive Statistics)</h3>
+                  <p class="card-sub">Mean, Median, SD, IQR, P95, Min–Max</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table" id="table-eda-stats">
+                  <thead>
+                    <tr>
+                      <th>ตัวแปร</th>
+                      <th class="num">Count</th>
+                      <th class="num">Mean</th>
+                      <th class="num">Median</th>
+                      <th class="num">SD</th>
+                      <th class="num">IQR</th>
+                      <th class="num">P95</th>
+                      <th class="num">Max</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: DATA QUALITY 4D & PERFORMANCE (3.5.1, 3.2.2, 3.5.6) -->
+        <section id="tab-quality" class="tab-view">
+          <div class="dq-scorecards" id="dq-scorecards"></div>
+
+          <div class="grid-1-1">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>สรุป Before–After การทำความสะอาดข้อมูล 5 ตาราง</h3>
+                  <p class="card-sub">ข้อมูลจาก 3 ระบบ POS เก่า ผ่าน Pipeline มาตรฐาน `clean_data.py`</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table" id="table-dq-before-after">
+                  <thead>
+                    <tr>
+                      <th>ตาราง</th>
+                      <th class="num">ก่อนคลีน (Raw)</th>
+                      <th class="num">หลังคลีน (Clean)</th>
+                      <th class="num">ลบซ้ำเป๊ะ</th>
+                      <th class="num">Quarantine</th>
+                      <th class="num">พร้อมใช้ (%)</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>หลักฐานด้านประสิทธิภาพระบบ (Performance Telemetry · 3.5.6)</h3>
+                  <p class="card-sub">วัดเวลาจริงบนเบราว์เซอร์ (Initial Load &amp; Filter Latency)</p>
+                </div>
+              </div>
+              <div class="perf-grid" id="perf-telemetry"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>พจนานุกรมข้อมูล (Data Dictionary · 3.5.1.3)</h3>
+                <p class="card-sub">รองรับการค้นหาจากช่องค้นหาด้านบน</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="table-dictionary">
+                <thead>
+                  <tr>
+                    <th>ตาราง</th>
+                    <th>ชื่อฟิลด์</th>
+                    <th>ชนิดข้อมูล</th>
+                    <th>คำอธิบายและกฎการคลีน</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== DRILL-DOWN DRAWER ==================== -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+  <aside id="drilldown-drawer" class="drawer hidden" aria-label="รายละเอียดเจาะลึก">
+    <div class="drawer-header">
+      <div>
+        <span class="badge">Drill-down Detail</span>
+        <h2 id="drawer-title">รายละเอียดสาขา</h2>
+      </div>
+      <button id="btn-close-drawer" class="icon-btn" aria-label="ปิดหน้าต่าง">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+
+  <!-- ==================== QUICK GUIDE & UI STATE TEST MODAL ==================== -->
+  <div id="guide-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2><i data-lucide="book-open"></i> Quick Guide สำหรับคณะกรรมการ</h2>
+        <button id="btn-close-guide" class="icon-btn" aria-label="ปิด"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <ol class="guide-steps">
+          <li><strong>1. ภาพรวม → เจาะลึก (Overview → Detail):</strong> หน้าแรกสรุป 6 KPI หลักและคำตอบ 5 คำถามผู้บริหาร สามารถคลิกที่สาขาบนกราฟหรือตารางเพื่อเปิดหน้าต่างเจาะลึกได้ใน 1 คลิก</li>
+          <li><strong>2. ตัวกรองหลายมิติ (Multi-Filter):</strong> แถบตัวกรองด้านบนปรับ ช่วงเดือน, สาขา, ช่องทาง, หมวดสินค้า, สมาชิก และค้นหาสินค้าได้ทันที (&lt;10 ms)</li>
+          <li><strong>3. ส่งออกข้อมูล (Export):</strong> ปุ่ม <em>ส่งออก CSV</em> ดาวน์โหลดข้อมูลที่กรองอยู่ (รองรับภาษาไทยใน Excel) และปุ่ม <em>PDF</em> สำหรับพิมพ์รายงาน</li>
+          <li><strong>4. ทดสอบสถานะระบบ (ตามเกณฑ์ 3.5.4.2):</strong> ทดลองดูสถานะ Loading / Empty / Error ได้จากปุ่มด้านล่าง:</li>
+        </ol>
+        <div class="state-test-bar">
+          <button class="btn btn-outline btn-sm" data-test-state="loading">จำลองสถานะ Loading</button>
+          <button class="btn btn-outline btn-sm" data-test-state="empty">จำลองสถานะ Empty</button>
+          <button class="btn btn-outline btn-sm" data-test-state="error">จำลองสถานะ Error</button>
+          <button class="btn btn-primary btn-sm" data-test-state="normal">กลับสู่ปกติ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
