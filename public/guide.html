@@ -27,6 +27,28 @@
       --font-sans: 'Prompt', 'Inter', system-ui, sans-serif;
       --font-mono: 'JetBrains Mono', monospace;
     }
+    [data-theme="dark"] {
+      --bg: #050814;
+      --paper: #0b1120;
+      --surface: #111827;
+      --border: #263148;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --subtle: #94a3b8;
+      --primary: #818cf8;
+      --primary-soft: rgba(129, 140, 248, 0.16);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.16);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.16);
+    }
+    [data-theme="dark"] .a4-sheet { border: 1px solid rgba(56,189,248,0.28); box-shadow: 0 28px 60px rgba(0,0,0,0.8), 0 0 36px -10px rgba(99,102,241,0.35); }
+    [data-theme="dark"] .tab-pill, [data-theme="dark"] .dq-item, [data-theme="dark"] .cred-row code { background: #1a2234; }
+    [data-theme="dark"] .formula-box { border-color: rgba(129,140,248,0.35); }
+    [data-theme="dark"] .formula-box code { color: #a5f3fc; }
+    [data-theme="dark"] .step-box, [data-theme="dark"] .card { box-shadow: 0 0 16px -8px rgba(56,189,248,0.28); }
     * { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0;
@@ -162,6 +184,7 @@
 <body>
   <div class="toolbar">
     <a href="/" class="tbtn sec" style="text-decoration:none">← กลับหน้าแดชบอร์ด</a>
+    <button class="tbtn sec" id="btn-guide-theme">🌙 โหมดมืด</button>
     <button class="tbtn" onclick="window.print()">Export PDF A4 (1 หน้า)</button>
   </div>
 
@@ -278,5 +301,17 @@
       </footer>
     </main>
   </div>
+  <script>
+    (() => {
+      const btn = document.getElementById('btn-guide-theme');
+      const apply = (t) => {
+        document.documentElement.setAttribute('data-theme', t);
+        localStorage.setItem('nrmart_theme', t);
+        btn.textContent = t === 'dark' ? '☀️ โหมดสว่าง' : '🌙 โหมดมืด';
+      };
+      if (localStorage.getItem('nrmart_theme') === 'dark') apply('dark');
+      btn.addEventListener('click', () => apply(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+    })();
+  </script>
 </body>
 </html>

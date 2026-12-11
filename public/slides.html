@@ -27,6 +27,27 @@
       --font-sans: 'Prompt', 'Inter', system-ui, sans-serif;
       --font-mono: 'JetBrains Mono', monospace;
     }
+    [data-theme="dark"] {
+      --bg: #050814;
+      --slide-bg: #0b1120;
+      --surface: #111827;
+      --border: #263148;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --subtle: #94a3b8;
+      --primary: #818cf8;
+      --primary-soft: rgba(129, 140, 248, 0.16);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.16);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.16);
+    }
+    [data-theme="dark"] .slide-stage { border: 1px solid rgba(56, 189, 248, 0.25); box-shadow: 0 28px 60px rgba(0,0,0,0.8), 0 0 36px -10px rgba(99,102,241,0.35); }
+    [data-theme="dark"] .title-slide {
+      background: radial-gradient(circle at top right, rgba(99,102,241,0.22), transparent 50%),
+                  radial-gradient(circle at bottom left, rgba(16,185,129,0.20), transparent 50%), #0b1120;
+    }
+    [data-theme="dark"] .box, [data-theme="dark"] .kpi { box-shadow: 0 0 18px -8px rgba(56, 189, 248, 0.25); }
     * { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0; height: 100%;
@@ -476,6 +497,7 @@
     <span id="slide-counter">1 / 10</span>
     <button class="cbtn" id="btn-next">ถัดไป →</button>
     <button class="cbtn" id="btn-notes">สคริปต์พูด (S)</button>
+    <button class="cbtn" id="btn-theme">🌙 โหมดมืด</button>
     <button class="cbtn" id="btn-full">เต็มจอ (F)</button>
     <button class="cbtn primary" id="btn-pdf">Export PDF 16:9</button>
   </div>
@@ -515,17 +537,22 @@
       }
 
       function renderCharts() {
+        const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const txtC = dark ? '#cbd5e1' : '#475569';
+        const gridC = dark ? '#263148' : '#e2e8f0';
+        const glow = (c, b = 14) => (dark ? { shadowBlur: b, shadowColor: c } : {});
+
         const mSales = Array(12).fill(0), mProf = Array(12).fill(0);
         DB.orders.forEach((o) => { mSales[o[1]-1] += o[10]; mProf[o[1]-1] += o[11]; });
         initChart('s-chart-overview', {
           tooltip: { trigger: 'axis' },
-          legend: { top: 0, data: ['ยอดขายสุทธิ (฿)', 'กำไรขั้นต้น (฿)'] },
+          legend: { top: 0, data: ['ยอดขายสุทธิ (฿)', 'กำไรขั้นต้น (฿)'], textStyle: { color: txtC } },
           grid: { left: 55, right: 20, top: 38, bottom: 28 },
-          xAxis: { type: 'category', data: MONTHS },
-          yAxis: { type: 'value', axisLabel: { formatter: (v) => (v/1000)+'k' } },
+          xAxis: { type: 'category', data: MONTHS, axisLabel: { color: txtC } },
+          yAxis: { type: 'value', axisLabel: { color: txtC, formatter: (v) => (v/1000)+'k' }, splitLine: { lineStyle: { color: gridC } } },
           series: [
-            { name: 'ยอดขายสุทธิ (฿)', type: 'bar', data: mSales.map(Math.round), itemStyle: { color: '#4f46e5', borderRadius: [5,5,0,0] } },
-            { name: 'กำไรขั้นต้น (฿)', type: 'line', smooth: true, data: mProf.map(Math.round), itemStyle: { color: '#059669' }, lineStyle: { width: 3 } }
+            { name: 'ยอดขายสุทธิ (฿)', type: 'bar', data: mSales.map(Math.round), itemStyle: { color: dark ? '#818cf8' : '#4f46e5', borderRadius: [5,5,0,0], ...glow('#818cf8', 15) } },
+            { name: 'กำไรขั้นต้น (฿)', type: 'line', smooth: true, data: mProf.map(Math.round), itemStyle: { color: dark ? '#34d399' : '#059669' }, lineStyle: { width: 3, ...glow('#34d399', 15) } }
           ]
         });
 
@@ -533,29 +560,31 @@
         DB.orders.forEach((o) => { bSales[o[4]] += o[10]; bProf[o[4]] += o[11]; });
         initChart('s-chart-branch', {
           tooltip: { trigger: 'axis' },
-          legend: { top: 0, data: ['ยอดขาย (฿)', 'Margin %'] },
+          legend: { top: 0, data: ['ยอดขาย (฿)', 'Margin %'], textStyle: { color: txtC } },
           grid: { left: 55, right: 45, top: 38, bottom: 30 },
-          xAxis: { type: 'category', data: DB.branches.map((b) => b.name) },
+          xAxis: { type: 'category', data: DB.branches.map((b) => b.name), axisLabel: { color: txtC } },
           yAxis: [
-            { type: 'value', axisLabel: { formatter: (v) => (v/1000)+'k' } },
-            { type: 'value', axisLabel: { formatter: '{value}%' }, splitLine: { show: false } }
+            { type: 'value', axisLabel: { color: txtC, formatter: (v) => (v/1000)+'k' }, splitLine: { lineStyle: { color: gridC } } },
+            { type: 'value', axisLabel: { color: txtC, formatter: '{value}%' }, splitLine: { show: false } }
           ],
           series: [
-            { name: 'ยอดขาย (฿)', type: 'bar', data: bSales.map(Math.round), itemStyle: { color: '#4f46e5', borderRadius: [5,5,0,0] } },
-            { name: 'Margin %', type: 'line', yAxisIndex: 1, data: bSales.map((s,i) => Number((bProf[i]/s*100).toFixed(1))), itemStyle: { color: '#059669' }, lineStyle: { width: 3 } }
+            { name: 'ยอดขาย (฿)', type: 'bar', data: bSales.map(Math.round), itemStyle: { color: dark ? '#818cf8' : '#4f46e5', borderRadius: [5,5,0,0], ...glow('#818cf8', 14) } },
+            { name: 'Margin %', type: 'line', yAxisIndex: 1, data: bSales.map((s,i) => Number((bProf[i]/s*100).toFixed(1))), itemStyle: { color: dark ? '#34d399' : '#059669' }, lineStyle: { width: 3, ...glow('#34d399', 14) } }
           ]
         });
 
         const catM = DB.categories.map(() => Array(12).fill(0));
         const oMonth = DB.orders.map((o) => o[1]);
         DB.items.forEach((it) => { catM[DB.products[it[1]].catIdx][oMonth[it[0]]-1] += it[3]; });
+        const catPal = dark ? ['#818cf8','#34d399','#38bdf8','#fbbf24','#f472b6','#a78bfa'] : ['#4f46e5','#059669','#0ea5e9','#f59e0b','#ec4899','#8b5cf6'];
         initChart('s-chart-cat', {
           tooltip: { trigger: 'axis' },
-          legend: { top: 0, data: DB.categories, textStyle: { fontSize: 10 } },
+          color: catPal,
+          legend: { top: 0, data: DB.categories, textStyle: { fontSize: 10, color: txtC } },
           grid: { left: 48, right: 15, top: 55, bottom: 25 },
-          xAxis: { type: 'category', data: MONTHS },
-          yAxis: { type: 'value', axisLabel: { formatter: (v) => (v/1000)+'k' } },
-          series: DB.categories.map((c, i) => ({ name: c, type: 'line', smooth: true, data: catM[i].map(Math.round) }))
+          xAxis: { type: 'category', data: MONTHS, axisLabel: { color: txtC } },
+          yAxis: { type: 'value', axisLabel: { color: txtC, formatter: (v) => (v/1000)+'k' }, splitLine: { lineStyle: { color: gridC } } },
+          series: DB.categories.map((c, i) => ({ name: c, type: 'line', smooth: true, lineStyle: { width: 2.5, ...glow(catPal[i], 10) }, data: catM[i].map(Math.round) }))
         });
 
         const hrs = Array.from({length: 16}, (_, i) => i + 7);
@@ -566,13 +595,13 @@
         });
         initChart('s-chart-hour', {
           tooltip: { trigger: 'axis' },
-          legend: { top: 0, data: ['วันธรรมดา (จ.–ศ.)', 'วันหยุด (ส.–อา.)'] },
+          legend: { top: 0, data: ['วันธรรมดา (จ.–ศ.)', 'วันหยุด (ส.–อา.)'], textStyle: { color: txtC } },
           grid: { left: 42, right: 15, top: 38, bottom: 25 },
-          xAxis: { type: 'category', data: hrs.map((h) => `${h}:00`), axisLabel: { fontSize: 10 } },
-          yAxis: { type: 'value', name: 'บิล/วัน' },
+          xAxis: { type: 'category', data: hrs.map((h) => `${h}:00`), axisLabel: { fontSize: 10, color: txtC } },
+          yAxis: { type: 'value', name: 'บิล/วัน', axisLabel: { color: txtC }, splitLine: { lineStyle: { color: gridC } } },
           series: [
-            { name: 'วันธรรมดา (จ.–ศ.)', type: 'line', smooth: true, data: wkd.map((v) => Number((v/5).toFixed(1))), itemStyle: { color: '#4f46e5' }, lineStyle: { width: 3 } },
-            { name: 'วันหยุด (ส.–อา.)', type: 'line', smooth: true, data: wke.map((v) => Number((v/2).toFixed(1))), itemStyle: { color: '#059669' }, lineStyle: { width: 3 } }
+            { name: 'วันธรรมดา (จ.–ศ.)', type: 'line', smooth: true, data: wkd.map((v) => Number((v/5).toFixed(1))), itemStyle: { color: dark ? '#818cf8' : '#4f46e5' }, lineStyle: { width: 3, ...glow('#818cf8', 14) } },
+            { name: 'วันหยุด (ส.–อา.)', type: 'line', smooth: true, data: wke.map((v) => Number((v/2).toFixed(1))), itemStyle: { color: dark ? '#34d399' : '#059669' }, lineStyle: { width: 3, ...glow('#34d399', 14) } }
           ]
         });
 
@@ -584,13 +613,13 @@
         });
         initChart('s-chart-disc', {
           tooltip: { trigger: 'axis' },
-          legend: { top: 0, data: ['AOV (฿)', 'Gross Margin (%)'] },
+          legend: { top: 0, data: ['AOV (฿)', 'Gross Margin (%)'], textStyle: { color: txtC } },
           grid: { left: 48, right: 45, top: 38, bottom: 28 },
-          xAxis: { type: 'category', data: tData.map((d) => d.l) },
-          yAxis: [{ type: 'value' }, { type: 'value', axisLabel: { formatter: '{value}%' }, splitLine: { show: false } }],
+          xAxis: { type: 'category', data: tData.map((d) => d.l), axisLabel: { color: txtC } },
+          yAxis: [{ type: 'value', axisLabel: { color: txtC }, splitLine: { lineStyle: { color: gridC } } }, { type: 'value', axisLabel: { color: txtC, formatter: '{value}%' }, splitLine: { show: false } }],
           series: [
-            { name: 'AOV (฿)', type: 'bar', data: tData.map((d) => d.aov), itemStyle: { color: '#4f46e5', borderRadius: [5,5,0,0] } },
-            { name: 'Gross Margin (%)', type: 'line', yAxisIndex: 1, data: tData.map((d) => d.mg), itemStyle: { color: '#e11d48' }, lineStyle: { width: 3 } }
+            { name: 'AOV (฿)', type: 'bar', data: tData.map((d) => d.aov), itemStyle: { color: dark ? '#818cf8' : '#4f46e5', borderRadius: [5,5,0,0], ...glow('#818cf8', 14) } },
+            { name: 'Gross Margin (%)', type: 'line', yAxisIndex: 1, data: tData.map((d) => d.mg), itemStyle: { color: dark ? '#fb7185' : '#e11d48' }, lineStyle: { width: 3, ...glow('#fb7185', 14) } }
           ]
         });
 
@@ -598,20 +627,36 @@
         DB.orders.forEach((o) => chM[o[5]][o[1]-1] += o[10]);
         initChart('s-chart-chan-trend', {
           tooltip: { trigger: 'axis' },
-          legend: { top: 0, data: DB.channels },
+          color: catPal,
+          legend: { top: 0, data: DB.channels, textStyle: { color: txtC } },
           grid: { left: 50, right: 15, top: 38, bottom: 28 },
-          xAxis: { type: 'category', data: MONTHS },
-          yAxis: { type: 'value', axisLabel: { formatter: (v) => (v/1000)+'k' } },
-          series: DB.channels.map((ch, i) => ({ name: ch, type: 'line', smooth: true, stack: 'c', areaStyle: { opacity: 0.2 }, data: chM[i].map(Math.round) }))
+          xAxis: { type: 'category', data: MONTHS, axisLabel: { color: txtC } },
+          yAxis: { type: 'value', axisLabel: { color: txtC, formatter: (v) => (v/1000)+'k' }, splitLine: { lineStyle: { color: gridC } } },
+          series: DB.channels.map((ch, i) => ({ name: ch, type: 'line', smooth: true, stack: 'c', lineStyle: { width: 2.5, ...glow(catPal[i], 10) }, areaStyle: { opacity: 0.2 }, data: chM[i].map(Math.round) }))
         });
 
         initChart('s-chart-rfm', {
           tooltip: { trigger: 'axis' },
           grid: { left: 155, right: 20, top: 15, bottom: 28 },
-          xAxis: { type: 'value', axisLabel: { formatter: (v) => (v/1000)+'k' } },
-          yAxis: { type: 'category', data: DB.rfm_segments.map((r) => r.segment.split(' (')[0]) },
-          series: [{ type: 'bar', data: DB.rfm_segments.map((r) => Math.round(r.sales)), itemStyle: { color: '#059669', borderRadius: [0,5,5,0] } }]
+          xAxis: { type: 'value', axisLabel: { color: txtC, formatter: (v) => (v/1000)+'k' }, splitLine: { lineStyle: { color: gridC } } },
+          yAxis: { type: 'category', data: DB.rfm_segments.map((r) => r.segment.split(' (')[0]), axisLabel: { color: txtC } },
+          series: [{ type: 'bar', data: DB.rfm_segments.map((r) => Math.round(r.sales)), itemStyle: { color: dark ? '#34d399' : '#059669', borderRadius: [0,5,5,0], ...glow('#34d399', 14) } }]
         });
+      }
+
+      function applySlideTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('nrmart_theme', theme);
+        document.getElementById('btn-theme').textContent = theme === 'dark' ? '☀️ โหมดสว่าง' : '🌙 โหมดมืด';
+        if (DB) renderCharts();
+      }
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        const curT = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applySlideTheme(curT);
+      });
+      if (localStorage.getItem('nrmart_theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.getElementById('btn-theme').textContent = '☀️ โหมดสว่าง';
       }
 
       document.getElementById('btn-prev').addEventListener('click', () => show(cur - 1));

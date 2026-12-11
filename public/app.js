@@ -559,8 +559,8 @@
       xAxis: { type: 'category', data: bAgg.map((b) => b.name), axisLabel: { color: th.text } },
       yAxis: { type: 'value', axisLabel: { color: th.text }, splitLine: { lineStyle: { color: th.grid } } },
       series: [
-        { name: 'ยอดขาย/ตร.ม. (฿)', type: 'bar', data: bAgg.map((b) => Math.round(b.sales / b.area)), itemStyle: { color: '#0ea5e9', borderRadius: [5, 5, 0, 0] } },
-        { name: 'กำไร/ตร.ม. (฿)', type: 'bar', data: bAgg.map((b) => Math.round(b.profit / b.area)), itemStyle: { color: '#059669', borderRadius: [5, 5, 0, 0] } }
+        { name: 'ยอดขาย/ตร.ม. (฿)', type: 'bar', data: bAgg.map((b) => Math.round(b.sales / b.area)), itemStyle: { borderRadius: [6, 6, 0, 0], ...th.glow('#38bdf8', 14), color: new window.echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: th.dark ? '#38bdf8' : '#0ea5e9' }, { offset: 1, color: th.dark ? '#0284c7' : '#7dd3fc' }]) } },
+        { name: 'กำไร/ตร.ม. (฿)', type: 'bar', data: bAgg.map((b) => Math.round(b.profit / b.area)), itemStyle: { borderRadius: [6, 6, 0, 0], ...th.glow('#34d399', 14), color: new window.echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: th.dark ? '#34d399' : '#059669' }, { offset: 1, color: th.dark ? '#059669' : '#6ee7b7' }]) } }
       ]
     });
     const bestEff = [...bAgg].sort((a, b) => (b.sales / b.area) - (a.sales / a.area))[0];
@@ -573,12 +573,15 @@
     cTrend.setOption({
       tooltip: { trigger: 'axis', backgroundColor: th.tooltipBg, textStyle: { color: th.title } },
       legend: { data: RAW.channels, textStyle: { color: th.text } },
-      color: PALETTE,
+      color: th.palette,
       grid: { left: 55, right: 20, top: 38, bottom: 30 },
       xAxis: { type: 'category', data: MONTHS_TH, axisLabel: { color: th.text } },
       yAxis: { type: 'value', axisLabel: { color: th.text, formatter: (v) => (v / 1000) + 'k' }, splitLine: { lineStyle: { color: th.grid } } },
       series: RAW.channels.map((ch, ci) => ({
-        name: ch, type: 'line', smooth: true, stack: 'total', areaStyle: { opacity: 0.25 }, data: chMonthly[ci].map((v) => Math.round(v))
+        name: ch, type: 'line', smooth: true, stack: 'total',
+        lineStyle: { width: 2.5, ...th.glow(th.palette[ci % th.palette.length], 12) },
+        areaStyle: { opacity: th.dark ? 0.3 : 0.25 },
+        data: chMonthly[ci].map((v) => Math.round(v))
       }))
     });
     $('wsn-channel-trend').innerHTML = `<strong>What:</strong> ช่องทางหน้าร้านครองสัดส่วนหลักตลอดทั้งปี ขณะที่ Online และ LINE เติบโตเสริมในช่วงปลายปี · <strong>So What:</strong> ลูกค้าเริ่มคุ้นเคยกับการสั่งผ่าน LINE OA · <strong>Now What:</strong> จัดงบยิงโปรโมชันเฉพาะสมาชิก LINE OA ในปี 2568`;
@@ -641,12 +644,14 @@
     cCat.setOption({
       tooltip: { trigger: 'axis', backgroundColor: th.tooltipBg, textStyle: { color: th.title } },
       legend: { top: 0, data: RAW.categories, textStyle: { color: th.text, fontSize: 11 } },
-      color: PALETTE,
+      color: th.palette,
       grid: { left: 55, right: 20, top: 64, bottom: 30 },
       xAxis: { type: 'category', data: MONTHS_TH, axisLabel: { color: th.text } },
       yAxis: { type: 'value', axisLabel: { color: th.text, formatter: (v) => (v / 1000) + 'k' }, splitLine: { lineStyle: { color: th.grid } } },
       series: RAW.categories.map((cat, ci) => ({
-        name: cat, type: 'line', smooth: true, data: catMonth[ci].map((v) => Math.round(v))
+        name: cat, type: 'line', smooth: true,
+        lineStyle: { width: 2.5, ...th.glow(th.palette[ci % th.palette.length], 12) },
+        data: catMonth[ci].map((v) => Math.round(v))
       }))
     });
     $('wsn-category-season').innerHTML = `<strong>What:</strong> หมวดสินค้าอุปโภคบริโภคและเครื่องดื่มขยับตัวสูงขึ้นในช่วงเทศกาล · <strong>So What:</strong> ความต้องการสินค้ามีความผันผวนตามฤดูกาล · <strong>Now What:</strong> จัดชุดสินค้า (Bundle) ตามฤดูกาลเพื่อดันยอดขายหมวดรอง`;
@@ -747,23 +752,29 @@
     const cRfm = getChart('chart-rfm-segments');
     cRfm.setOption({
       tooltip: { trigger: 'axis', backgroundColor: th.tooltipBg, textStyle: { color: th.title } },
-      grid: { left: 175, right: 25, top: 20, bottom: 30 },
+      grid: { left: 175, right: 52, top: 20, bottom: 30 },
       xAxis: { type: 'value', axisLabel: { color: th.text, formatter: (v) => (v / 1000) + 'k' }, splitLine: { lineStyle: { color: th.grid } } },
       yAxis: { type: 'category', data: rfm.map((r) => r.segment.split(' (')[0]), axisLabel: { color: th.text } },
-      series: [{ type: 'bar', data: rfm.map((r) => Math.round(r.sales)), itemStyle: { color: '#4f46e5', borderRadius: [0, 6, 6, 0] } }]
+      series: [{
+        type: 'bar', data: rfm.map((r) => Math.round(r.sales)),
+        label: { show: true, position: 'right', color: th.text, fontSize: 10, formatter: (p) => `${Math.round(p.value / 1000)}k` },
+        itemStyle: { borderRadius: [0, 7, 7, 0], ...th.glow('#818cf8', 14), color: new window.echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: th.dark ? '#4f46e5' : '#6366f1' }, { offset: 1, color: th.dark ? '#818cf8' : '#4f46e5' }]) }
+      }]
     });
     const topSeg = rfm[0];
     $('wsn-rfm').innerHTML = `<strong>What:</strong> กลุ่ม <strong>${topSeg.segment}</strong> (${fmtNum(topSeg.customers)} คน) สร้างยอดซื้อรวมสูงสุด ${fmtMoney(topSeg.sales)} · <strong>So What:</strong> ลูกค้ากลุ่มนี้คือหัวใจของรายได้ประจำ · <strong>Now What:</strong> ลงทุนงบ CRM รักษากลุ่ม Champions และส่งคูปองดึงกลับกลุ่ม At Risk`;
 
-    // Member Tiers from filtered orders
+    // Member Tiers from filtered orders (Center-Total Donut)
     const tierSales = Array(RAW.tiers.length).fill(0);
     orders.forEach((o) => tierSales[o.tierIdx] += o.sales);
+    const tierTotal = tierSales.reduce((a, b) => a + b, 0);
     const cTier = getChart('chart-member-tiers');
     cTier.setOption({
-      tooltip: { trigger: 'item', formatter: '{b}: ฿{c} ({d}%)' },
+      tooltip: { trigger: 'item', formatter: '{b}: ฿{c} ({d}%)', backgroundColor: th.tooltipBg, textStyle: { color: th.title } },
+      title: { text: fmtMoney(tierTotal), subtext: 'ยอดรวม', left: 'center', top: '37%', textStyle: { fontSize: 14, fontWeight: 700, color: th.title }, subtextStyle: { fontSize: 11, color: th.text } },
       legend: { bottom: 0, textStyle: { color: th.text } },
-      color: ['#94a3b8', '#d97706', '#64748b', '#eab308'],
-      series: [{ type: 'pie', radius: ['45%', '72%'], center: ['50%', '44%'], data: RAW.tiers.map((t, i) => ({ name: t, value: Math.round(tierSales[i]) })) }]
+      color: th.dark ? ['#94a3b8', '#fbbf24', '#38bdf8', '#fde047'] : ['#94a3b8', '#d97706', '#64748b', '#eab308'],
+      series: [{ type: 'pie', radius: ['48%', '74%'], center: ['50%', '44%'], itemStyle: { borderRadius: 6, borderColor: th.tooltipBg, borderWidth: 3, ...th.glow('#fbbf24', 12) }, label: { show: false }, data: RAW.tiers.map((t, i) => ({ name: t, value: Math.round(tierSales[i]) })) }]
     });
     $('wsn-member-tiers').innerHTML = `<strong>What:</strong> ยอดขายมาจากทั้งกลุ่ม Non-Member และสมาชิก Bronze/Silver/Gold · <strong>So What:</strong> ยังมีลูกค้า Walk-in จำนวนมากที่ยังไม่ได้สมัครสมาชิก · <strong>Now What:</strong> จัดแคมเปญชวนสมัครสมาชิกหน้าเคาน์เตอร์เพื่อเก็บข้อมูลพฤติกรรมต่อ`;
 
@@ -778,8 +789,8 @@
       xAxis: { type: 'category', data: ageKeys, axisLabel: { color: th.text } },
       yAxis: { type: 'value', axisLabel: { color: th.text }, splitLine: { lineStyle: { color: th.grid } } },
       series: [
-        { name: 'หญิง (F)', type: 'bar', stack: 'ag', data: ageKeys.map((k) => ag[k].F || 0), itemStyle: { color: '#ec4899' } },
-        { name: 'ชาย (M)', type: 'bar', stack: 'ag', data: ageKeys.map((k) => ag[k].M || 0), itemStyle: { color: '#0ea5e9' } },
+        { name: 'หญิง (F)', type: 'bar', stack: 'ag', data: ageKeys.map((k) => ag[k].F || 0), itemStyle: { color: th.dark ? '#f472b6' : '#ec4899', ...th.glow('#f472b6', 10) } },
+        { name: 'ชาย (M)', type: 'bar', stack: 'ag', data: ageKeys.map((k) => ag[k].M || 0), itemStyle: { color: th.dark ? '#38bdf8' : '#0ea5e9', ...th.glow('#38bdf8', 10) } },
         { name: 'ไม่ระบุ', type: 'bar', stack: 'ag', data: ageKeys.map((k) => ag[k].Unknown || 0), itemStyle: { color: '#94a3b8' } }
       ]
     });
@@ -806,7 +817,7 @@
       grid: { left: 50, right: 20, top: 20, bottom: 55 },
       xAxis: { type: 'category', data: eda.histograms.order_net_sales.labels, axisLabel: { color: th.text, rotate: 30, fontSize: 10 } },
       yAxis: { type: 'value', axisLabel: { color: th.text }, splitLine: { lineStyle: { color: th.grid } } },
-      series: [{ type: 'bar', data: eda.histograms.order_net_sales.counts, itemStyle: { color: '#4f46e5', borderRadius: [4, 4, 0, 0] } }]
+      series: [{ type: 'bar', data: eda.histograms.order_net_sales.counts, itemStyle: { borderRadius: [5, 5, 0, 0], ...th.glow('#818cf8', 14), color: new window.echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: th.dark ? '#818cf8' : '#4f46e5' }, { offset: 1, color: th.dark ? '#4f46e5' : '#818cf8' }]) } }]
     });
 
     const bNames = Object.keys(eda.boxplots.order_net_sales_by_branch);
@@ -817,7 +828,7 @@
       grid: { left: 55, right: 20, top: 25, bottom: 30 },
       xAxis: { type: 'category', data: bNames, axisLabel: { color: th.text } },
       yAxis: { type: 'value', axisLabel: { color: th.text }, splitLine: { lineStyle: { color: th.grid } } },
-      series: [{ name: 'ยอดต่อบิล', type: 'boxplot', data: bVals, itemStyle: { color: 'rgba(79,70,229,0.25)', borderColor: '#4f46e5' } }]
+      series: [{ name: 'ยอดต่อบิล', type: 'boxplot', data: bVals, itemStyle: { color: th.dark ? 'rgba(56,189,248,0.22)' : 'rgba(79,70,229,0.25)', borderColor: th.dark ? '#38bdf8' : '#4f46e5', ...th.glow('#38bdf8', 12) } }]
     });
 
     const corr = eda.correlation;
@@ -965,7 +976,7 @@
           grid: { left: 45, right: 12, top: 15, bottom: 25 },
           xAxis: { type: 'category', data: MONTHS_TH, axisLabel: { color: th.text, fontSize: 10 } },
           yAxis: { type: 'value', axisLabel: { color: th.text, fontSize: 10, formatter: (v) => (v / 1000) + 'k' }, splitLine: { lineStyle: { color: th.grid } } },
-          series: [{ type: 'line', smooth: true, data: bmSales.map(Math.round), itemStyle: { color: '#4f46e5' }, lineStyle: { width: 3 }, areaStyle: { color: 'rgba(79,70,229,0.16)' } }]
+          series: [{ type: 'line', smooth: true, data: bmSales.map(Math.round), itemStyle: { color: th.dark ? '#38bdf8' : '#4f46e5' }, lineStyle: { width: 3, ...th.glow('#38bdf8', 14) }, areaStyle: { color: th.dark ? 'rgba(56,189,248,0.22)' : 'rgba(79,70,229,0.16)' } }]
         }, true);
         dc.resize();
       }
@@ -1045,10 +1056,13 @@
 
     $('btn-theme-toggle').addEventListener('click', () => {
       const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
-      $('theme-icon').setAttribute('data-lucide', isDark ? 'moon' : 'sun');
+      const next = isDark ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('nrmart_theme', next);
+      $('theme-icon').setAttribute('data-lucide', next === 'dark' ? 'sun' : 'moon');
       refreshIcons();
       renderAll();
+      showToast(next === 'dark' ? 'เปิดโหมดมืดเรืองแสงนีออน 🌙' : 'เปิดโหมดสว่าง ☀️');
     });
 
     $('btn-open-sidebar').addEventListener('click', () => $('sidebar').classList.add('open'));
@@ -1195,6 +1209,11 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    const savedTheme = localStorage.getItem('nrmart_theme');
+    if (savedTheme === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      $('theme-icon').setAttribute('data-lucide', 'sun');
+    }
     refreshIcons();
     initEvents();
     initAuth();
