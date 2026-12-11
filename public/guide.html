@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NR Mart 2024 · อินโฟกราฟิกคู่มือการใช้งาน 1 หน้า</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --paper: #ffffff;
+      --surface: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --primary: #4f46e5;
+      --primary-soft: #eef2ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --font-sans: 'Prompt', 'Inter', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: var(--font-sans);
+      background: var(--bg); color: var(--text);
+      line-height: 1.42;
+      -webkit-font-smoothing: antialiased;
+    }
+    .toolbar {
+      position: fixed; top: 16px; right: 20px; z-index: 50;
+      display: flex; gap: 8px;
+    }
+    .tbtn {
+      background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff;
+      border: none; padding: 10px 16px; border-radius: 999px;
+      font-family: inherit; font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; box-shadow: 0 8px 20px rgba(79,70,229,0.35);
+    }
+    .tbtn.sec { background: #1e293b; box-shadow: 0 6px 16px rgba(0,0,0,0.3); }
+
+    .page-wrap {
+      padding: 24px 16px 40px;
+      display: flex; justify-content: center;
+    }
+    .a4-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: var(--paper);
+      border-radius: 14px;
+      box-shadow: 0 28px 60px rgba(0,0,0,0.55);
+      padding: 12mm 12mm 10mm;
+      display: flex; flex-direction: column; gap: 9px;
+    }
+
+    /* Header Banner */
+    .hero {
+      background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #059669 100%);
+      color: #fff; border-radius: 12px; padding: 14px 18px;
+      display: flex; justify-content: space-between; align-items: center; gap: 14px;
+    }
+    .hero-badge {
+      display: inline-block; font-size: 0.68rem; font-weight: 600;
+      background: rgba(255,255,255,0.18); padding: 2px 9px; border-radius: 999px; margin-bottom: 4px;
+    }
+    .hero h1 { margin: 0; font-size: 1.32rem; line-height: 1.2; }
+    .hero p { margin: 3px 0 0; font-size: 0.78rem; opacity: 0.92; }
+    .hero-meta {
+      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.24);
+      border-radius: 10px; padding: 8px 12px; text-align: right; flex-shrink: 0;
+      font-size: 0.72rem;
+    }
+    .hero-meta code { font-family: var(--font-mono); font-weight: 700; color: #fde68a; display: block; font-size: 0.78rem; }
+
+    /* Section Title */
+    .sec-head {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.86rem; font-weight: 700; color: var(--primary);
+      border-bottom: 2px solid var(--primary-soft); padding-bottom: 3px; margin-top: 2px;
+    }
+    .sec-num {
+      width: 20px; height: 20px; border-radius: 6px; background: var(--primary); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem;
+    }
+
+    /* Access Box */
+    .access-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 10px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 12px;
+    }
+    .card h3 { margin: 0 0 5px; font-size: 0.82rem; color: var(--text); }
+    .cred-row { display: flex; justify-content: space-between; font-size: 0.75rem; padding: 2px 0; border-bottom: 1px dashed var(--border); }
+    .cred-row:last-child { border-bottom: none; }
+    .cred-row code { font-family: var(--font-mono); background: #fff; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--border); color: var(--primary); font-weight: 600; }
+
+    /* 4-Step Flow */
+    .steps-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .step-box {
+      background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--primary);
+      border-radius: 10px; padding: 9px 10px; position: relative;
+    }
+    .step-box.green { border-top-color: var(--emerald); }
+    .step-num {
+      font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700;
+      color: var(--primary); text-transform: uppercase;
+    }
+    .step-box.green .step-num { color: var(--emerald); }
+    .step-box h4 { margin: 2px 0 4px; font-size: 0.8rem; }
+    .step-box p { margin: 0; font-size: 0.71rem; color: var(--muted); }
+
+    /* 6 Tabs Map */
+    .tabs-6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .tab-pill {
+      background: #fff; border: 1px solid var(--border); border-left: 3px solid var(--emerald);
+      border-radius: 8px; padding: 7px 10px;
+    }
+    .tab-pill strong { display: block; font-size: 0.76rem; color: var(--text); }
+    .tab-pill span { font-size: 0.69rem; color: var(--muted); }
+
+    /* Concepts & Formulas */
+    .concepts-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .formula-box {
+      background: var(--primary-soft); border: 1px solid #c7d2fe; border-radius: 10px; padding: 9px 12px;
+      font-size: 0.73rem;
+    }
+    .formula-box code { font-family: var(--font-mono); font-weight: 600; color: #312e81; }
+    .dq-4 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px; }
+    .dq-item { background: #fff; border: 1px solid var(--border); border-radius: 7px; padding: 5px 8px; font-size: 0.69rem; }
+    .dq-item strong { color: var(--emerald); display: block; }
+
+    /* UI States */
+    .states-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .st-box { border-radius: 9px; padding: 7px 10px; font-size: 0.71rem; border: 1px solid var(--border); }
+    .st-load { background: var(--primary-soft); }
+    .st-empty { background: var(--amber-soft); }
+    .st-err { background: var(--rose-soft); }
+    .st-box strong { display: block; font-size: 0.75rem; margin-bottom: 2px; }
+
+    .sheet-foot {
+      margin-top: auto; padding-top: 6px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--subtle);
+    }
+
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      html, body { background: #fff; }
+      .toolbar { display: none !important; }
+      .page-wrap { padding: 0; }
+      .a4-sheet { box-shadow: none; border-radius: 0; width: 210mm; height: 297mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <a href="/" class="tbtn sec" style="text-decoration:none">← กลับหน้าแดชบอร์ด</a>
+    <button class="tbtn" onclick="window.print()">Export PDF A4 (1 หน้า)</button>
+  </div>
+
+  <div class="page-wrap">
+    <main class="a4-sheet">
+      <!-- HEADER -->
+      <header class="hero">
+        <div>
+          <span class="hero-badge">อินโฟกราฟิกคู่มือการใช้งาน 1 หน้า · การแข่งขันทักษะการวิเคราะห์ข้อมูล ปวช. (รายการที่ 59)</span>
+          <h1>คู่มือใช้งาน NR Mart 2024 Executive Dashboard</h1>
+          <p>เปลี่ยนข้อมูล POS เก่า 3 ระบบ (6,842 บิล · 20,752 รายการ) เป็นเว็บวิเคราะห์ตัดสินใจงบประมาณปี 2568</p>
+        </div>
+        <div class="hero-meta">
+          <span>URL เว็บแดชบอร์ดหลัก</span>
+          <code>nrtproject3.vercel.app</code>
+          <span style="display:block;margin-top:3px">ข้อมูลตัดถึง: 2024-12-31 23:59</span>
+        </div>
+      </header>
+
+      <!-- SECTION 1: ACCESS & URLS -->
+      <div class="sec-head"><span class="sec-num">1</span> ทางเข้าสู่ระบบ &amp; บัญชีทดสอบสำหรับคณะกรรมการ</div>
+      <div class="access-grid">
+        <div class="card">
+          <h3>ข้อมูลบัญชีทดสอบ (Test Account)</h3>
+          <div class="cred-row"><span>Username / Email:</span><code>judge@nrmart.co.th</code></div>
+          <div class="cred-row"><span>Password:</span><code>NRMart2024!</code></div>
+          <div class="cred-row"><span>ทางลัด:</span><span>กดปุ่ม <strong>"1-Click เข้าใช้งานทันที"</strong> หน้า Login</span></div>
+        </div>
+        <div class="card">
+          <h3>ลิงก์ส่วนงานที่เกี่ยวข้อง (URLs)</h3>
+          <div class="cred-row"><span>แดชบอร์ดหลัก:</span><code>nrtproject3.vercel.app</code></div>
+          <div class="cred-row"><span>สไลด์นำเสนอ 10 นาที:</span><code>nrtproject3.vercel.app/slides</code></div>
+          <div class="cred-row"><span>คู่มือ 1 หน้า (หน้านี้):</span><code>nrtproject3.vercel.app/guide</code></div>
+        </div>
+      </div>
+
+      <!-- SECTION 2: 4-STEP WORKFLOW -->
+      <div class="sec-head"><span class="sec-num">2</span> ขั้นตอนการใช้งานเว็บแดชบอร์ดใน 4 ขั้น (≤ 3 คลิกถึงคำตอบหลัก)</div>
+      <div class="steps-4">
+        <div class="step-box">
+          <div class="step-num">STEP 01 · เข้าสู่ระบบ</div>
+          <h4>ล็อกอิน &amp; ดู KPI รวม</h4>
+          <p>เข้าใช้งานด้วยบัญชีกรรมการ หน้าแรกแสดง 5 KPI หลัก (ยอดขาย ฿2.03M, กำไร ฿659K, Margin 32.46%)</p>
+        </div>
+        <div class="step-box green">
+          <div class="step-num">STEP 02 · กรองข้อมูล</div>
+          <h4>ปรับตัวกรอง 6 มิติ</h4>
+          <p>เลือกช่วงเดือน, สาขา, ช่องทาง, หมวดสินค้า, กลุ่มลูกค้า และพิมพ์ค้นหาได้แบบเรียลไทม์ (&lt;10 ms)</p>
+        </div>
+        <div class="step-box">
+          <div class="step-num">STEP 03 · เจาะลึก</div>
+          <h4>Overview → Drill-down</h4>
+          <p>คลิกแท่งกราฟหรือแถวตารางสาขาเพื่อเปิดหน้าต่างเจาะลึก (Drawer) และอ่านสรุป What → So What → Now What</p>
+        </div>
+        <div class="step-box green">
+          <div class="step-num">STEP 04 · ส่งออก</div>
+          <h4>Export CSV / PDF</h4>
+          <p>กด <strong>ส่งออก CSV</strong> เพื่อโหลดข้อมูลที่กรองอยู่ (รองรับภาษาไทยใน Excel) หรือกด <strong>PDF</strong> เพื่อพิมพ์รายงาน</p>
+        </div>
+      </div>
+
+      <!-- SECTION 3: 6 TABS MAP -->
+      <div class="sec-head"><span class="sec-num">3</span> แผนผัง 6 หน้าวิเคราะห์ (Navigation Map)</div>
+      <div class="tabs-6">
+        <div class="tab-pill"><strong>1. ภาพรวมผู้บริหาร</strong><span>KPI รวม + แนวโน้ม 12 เดือน + ข้อค้นพบ 5 ข้อ</span></div>
+        <div class="tab-pill"><strong>2. สาขา &amp; ช่องทาง (Q1, Q4)</strong><span>ยอดขาย/ตร.ม. + ตารางจัดอันดับ + ช่องทาง 12 เดือน</span></div>
+        <div class="tab-pill"><strong>3. ฤดูกาล &amp; ส่วนลด (Q2, Q3)</strong><span>ฤดูกาลหมวดสินค้า + ชั่วโมงพีก + คุ้มค่าส่วนลด</span></div>
+        <div class="tab-pill"><strong>4. ลูกค้า &amp; RFM (Q5)</strong><span>Champions / At Risk + ระดับสมาชิก + อายุ×เพศ</span></div>
+        <div class="tab-pill"><strong>5. สำรวจเชิงลึก (EDA)</strong><span>Histogram + Boxplot + Correlation + สถิติ SD/IQR</span></div>
+        <div class="tab-pill"><strong>6. คุณภาพข้อมูล 4 มิติ</strong><span>Before–After + Data Dictionary + Telemetry</span></div>
+      </div>
+
+      <!-- SECTION 4: CONCEPTS & FORMULAS -->
+      <div class="sec-head"><span class="sec-num">4</span> แนวคิดสำคัญในการวิเคราะห์ข้อมูล &amp; คุณภาพข้อมูล 4 มิติ</div>
+      <div class="concepts-2">
+        <div class="formula-box">
+          <strong>สูตรคำนวณมาตรฐานและกติกาธุรกิจ</strong>
+          <div style="margin-top:4px">• <strong>ยอดสุทธิ:</strong> <code>qty × unit_price × (1 − discount_pct ÷ 100)</code></div>
+          <div>• <strong>กำไรขั้นต้น:</strong> <code>ยอดสุทธิ − (qty × cost_price)</code></div>
+          <div>• <strong>Walk-in (Non-Member):</strong> คงไว้ 2,345 บิล (ไม่ลบทิ้ง) เพื่อไม่ให้ยอดขายหาย</div>
+          <div>• <strong>Outlier:</strong> แยก <code>qty=999</code> (7 แถว) และ <code>qty≤0</code> เข้า Quarantine</div>
+        </div>
+        <div class="card">
+          <h3>การตรวจสอบคุณภาพข้อมูล 4 มิติ (ระดับชาติ)</h3>
+          <div class="dq-4">
+            <div class="dq-item"><strong>1. Completeness</strong>เติมราคาว่าง 415 · ต้นทุน 2 · คง Walk-in</div>
+            <div class="dq-item"><strong>2. Accuracy</strong>แก้ พ.ศ. 1,333 จุด · ส่วนลดทศนิยม 98 บิล</div>
+            <div class="dq-item"><strong>3. Consistency</strong>ตัดซ้ำ 60 · แยกขัดแย้ง 16 · FK 100%</div>
+            <div class="dq-item"><strong>4. Timeliness</strong>ตัดบิลเกิน 2024 ออก 18 · สมาชิกปี 25 ออก 1</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 5: UI STATES & TROUBLESHOOTING -->
+      <div class="sec-head"><span class="sec-num">5</span> การอ่านสถานะระบบ &amp; การแก้ปัญหาเบื้องต้น (UI States &amp; Quick Guide)</div>
+      <div class="states-3">
+        <div class="st-box st-load">
+          <strong>⏳ กำลังโหลด (Loading)</strong>
+          ระบบแสดง Skeleton Loader ระหว่างดึงข้อมูล 805 KB (ปกติใช้เวลา &lt;50 ms)
+        </div>
+        <div class="st-box st-empty">
+          <strong>🔍 ไม่พบข้อมูล (Empty State)</strong>
+          เมื่อกรองแล้วได้ 0 รายการ จะไม่ว่างเปล่าเงียบ — กดปุ่ม <em>"รีเซ็ตตัวกรองทั้งหมด"</em> ได้ทันที
+        </div>
+        <div class="st-box st-err">
+          <strong>⚠️ ขัดข้อง / ทดสอบ (Error &amp; Theme)</strong>
+          กด <em>"ลองโหลดใหม่"</em> หรือเปิดเมนู <em>Quick Guide</em> มุมซ้ายล่างเพื่อทดลองจำลองสถานะ และสลับโหมด ☀️/🌙
+        </div>
+      </div>
+
+      <footer class="sheet-foot">
+        <span>NR Mart 2024 Executive Analytics · อินโฟกราฟิกคู่มือการใช้งานฉบับ 1 หน้า (A4)</span>
+        <span>แหล่งข้อมูล: cleaned CSVs · ตรงกัน 100% กับแดชบอร์ดและสไลด์</span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
