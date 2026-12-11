@@ -17,50 +17,77 @@
   <section id="login-screen" class="login-screen">
     <div class="login-bg-orb orb-1"></div>
     <div class="login-bg-orb orb-2"></div>
-    <div class="login-card">
-      <div class="login-brand">
-        <div class="brand-badge">NR</div>
-        <div>
-          <h1>NR Mart Analytics 2024</h1>
-          <p>ระบบแดชบอร์ดสนับสนุนการตัดสินใจงบประมาณปี 2568</p>
+    <div class="login-split">
+      <div class="login-showcase">
+        <div class="showcase-pill"><span class="dot-live"></span> พร้อมใช้งาน · ข้อมูลตัดถึง 2024-12-31 23:59</div>
+        <h2>แพลตฟอร์มวิเคราะห์ยอดขาย<br/><span>NR Mart 2024</span> ระดับผู้บริหาร</h2>
+        <p>รวมข้อมูลจากระบบ POS เก่า 3 ระบบ ผ่านการตรวจสอบคุณภาพ 4 มิติ (100% FK Match) เพื่อสนับสนุนการวางแผนงบประมาณปี 2568 อย่างแม่นยำ</p>
+        <div class="showcase-stats">
+          <div class="sc-stat">
+            <small>ยอดขายสุทธิปี 2024</small>
+            <strong>฿2,030,410</strong>
+          </div>
+          <div class="sc-stat">
+            <small>Gross Margin เฉลี่ย</small>
+            <strong>32.46%</strong>
+          </div>
+          <div class="sc-stat">
+            <small>คำสั่งซื้อที่ผ่านการคลีน</small>
+            <strong>6,842 บิล</strong>
+          </div>
+        </div>
+        <div class="showcase-tags">
+          <span>5 สาขา (บุรีรัมย์ · โคราช · สุรินทร์)</span>
+          <span>20,752 รายการสินค้า</span>
+          <span>6 มุมมองวิเคราะห์ + EDA</span>
         </div>
       </div>
 
-      <div class="judge-box">
-        <div class="judge-box-title">
-          <i data-lucide="shield-check"></i>
-          <span>บัญชีทดสอบสำหรับคณะกรรมการ (Judge Access)</span>
+      <div class="login-card">
+        <div class="login-brand">
+          <div class="brand-badge">NR</div>
+          <div>
+            <h1>NR Mart Analytics 2024</h1>
+            <p>เข้าสู่ระบบแดชบอร์ดสนับสนุนการตัดสินใจ</p>
+          </div>
         </div>
-        <div class="judge-creds">
-          <div><span>Username:</span> <code>judge@nrmart.co.th</code></div>
-          <div><span>Password:</span> <code>NRMart2024!</code></div>
-          <div><span>สิทธิ์:</span> <code>Executive / Evaluator (Full Access)</code></div>
-        </div>
-      </div>
 
-      <form id="login-form" class="login-form">
-        <div class="form-group">
-          <label for="login-user">อีเมล / ชื่อผู้ใช้</label>
-          <input id="login-user" type="text" value="judge@nrmart.co.th" required autocomplete="username" />
+        <div class="judge-box">
+          <div class="judge-box-title">
+            <i data-lucide="shield-check"></i>
+            <span>บัญชีทดสอบสำหรับคณะกรรมการ (Judge Access)</span>
+          </div>
+          <div class="judge-creds">
+            <div><span>Username:</span> <code>judge@nrmart.co.th</code></div>
+            <div><span>Password:</span> <code>NRMart2024!</code></div>
+            <div><span>สิทธิ์:</span> <code>Executive / Evaluator (Full Access)</code></div>
+          </div>
         </div>
-        <div class="form-group">
-          <label for="login-pass">รหัสผ่าน</label>
-          <input id="login-pass" type="password" value="NRMart2024!" required autocomplete="current-password" />
-        </div>
-        <div id="login-error" class="login-error hidden">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (ใช้ judge@nrmart.co.th / NRMart2024!)</div>
-        <button type="submit" class="btn btn-primary btn-full">
-          <i data-lucide="log-in"></i>
-          <span>เข้าสู่ระบบแดชบอร์ด</span>
-        </button>
-        <button type="button" id="btn-quick-login" class="btn btn-outline btn-full">
-          <i data-lucide="zap"></i>
-          <span>1-Click เข้าใช้งานทันที (บัญชีกรรมการ)</span>
-        </button>
-      </form>
 
-      <div class="login-footer">
-        <span>ชุดฝึกซ้อมการแข่งขันทักษะการวิเคราะห์ข้อมูล ปวช. (รายการที่ 59)</span>
-        <span>ข้อมูลตัดถึง: 2024-12-31 23:59 น.</span>
+        <form id="login-form" class="login-form">
+          <div class="form-group">
+            <label for="login-user">อีเมล / ชื่อผู้ใช้</label>
+            <input id="login-user" type="text" value="judge@nrmart.co.th" required autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label for="login-pass">รหัสผ่าน</label>
+            <input id="login-pass" type="password" value="NRMart2024!" required autocomplete="current-password" />
+          </div>
+          <div id="login-error" class="login-error hidden">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (ใช้ judge@nrmart.co.th / NRMart2024!)</div>
+          <button type="submit" class="btn btn-primary btn-full">
+            <i data-lucide="log-in"></i>
+            <span>เข้าสู่ระบบแดชบอร์ด</span>
+          </button>
+          <button type="button" id="btn-quick-login" class="btn btn-outline btn-full">
+            <i data-lucide="zap"></i>
+            <span>1-Click เข้าใช้งานทันที (บัญชีกรรมการ)</span>
+          </button>
+        </form>
+
+        <div class="login-footer">
+          <span>การแข่งขันทักษะการวิเคราะห์ข้อมูล ปวช. (รายการที่ 59)</span>
+          <span>Vercel Edge Ready</span>
+        </div>
       </div>
     </div>
   </section>
@@ -250,6 +277,19 @@
       <main id="dashboard-content" class="dashboard-content hidden">
         <!-- TAB 1: OVERVIEW -->
         <section id="tab-overview" class="tab-view active">
+          <div class="hero-banner">
+            <div class="hero-banner-left">
+              <span class="hero-tag"><i data-lucide="sparkles"></i> Executive Command · งบประมาณปี 2568</span>
+              <h2>สรุปผลการดำเนินงาน NR Mart ปี 2024</h2>
+              <p>ข้อมูลจาก 3 ระบบ POS ผ่านการตรวจสอบคุณภาพ 4 มิติครบถ้วน · คลิกที่สาขาหรือหัวข้อเพื่อเจาะลึกได้ใน 1 คลิก</p>
+            </div>
+            <div class="hero-banner-pills">
+              <button class="hero-pill" data-jump="branches"><i data-lucide="store"></i> เจาะลึกสาขา (Q1)</button>
+              <button class="hero-pill" data-jump="seasonality"><i data-lucide="percent"></i> วิเคราะห์ส่วนลด (Q3)</button>
+              <button class="hero-pill" data-jump="quality"><i data-lucide="shield-check"></i> คุณภาพข้อมูล 4 มิติ</button>
+            </div>
+          </div>
+
           <div class="kpi-grid" id="kpi-grid"></div>
 
           <div class="grid-2-1">

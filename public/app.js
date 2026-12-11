@@ -246,53 +246,87 @@
     refreshIcons();
   }
 
+  function svgSparkline(vals, color = '#4f46e5', idSuffix = '1') {
+    const clean = vals.map((v) => Number(v) || 0);
+    const mn = Math.min(...clean);
+    const mx = Math.max(...clean);
+    const span = mx - mn || 1;
+    const w = 180, h = 32, pad = 3;
+    const pts = clean.map((v, i) => {
+      const x = (i / Math.max(1, clean.length - 1)) * w;
+      const y = h - pad - ((v - mn) / span) * (h - pad * 2);
+      return [x.toFixed(1), y.toFixed(1)];
+    });
+    const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0]},${p[1]}`).join(' ');
+    const areaPath = `${linePath} L${w},${h} L0,${h} Z`;
+    const gradId = `spk-${idSuffix}`;
+    return `<svg class="kpi-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${color}" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="${color}" stop-opacity="0.0"/>
+        </linearGradient>
+      </defs>
+      <path d="${areaPath}" fill="url(#${gradId})"/>
+      <path d="${linePath}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`;
+  }
+
   /* ==================== TAB 1: OVERVIEW ==================== */
   function renderOverview(orders, items) {
     let totalSales = 0, totalProfit = 0, totalQty = 0, memOrders = 0;
+    const mSales = Array(12).fill(0), mProfit = Array(12).fill(0), mOrders = Array(12).fill(0), mMem = Array(12).fill(0);
     orders.forEach((o) => {
       totalSales += o.sales;
       totalProfit += o.profit;
       totalQty += o.qty;
-      if (o.isMember) memOrders++;
+      const mi = o.month - 1;
+      mSales[mi] += o.sales;
+      mProfit[mi] += o.profit;
+      mOrders[mi]++;
+      if (o.isMember) { memOrders++; mMem[mi]++; }
     });
     const margin = totalSales > 0 ? (totalProfit / totalSales) * 100 : 0;
     const aov = orders.length > 0 ? totalSales / orders.length : 0;
     const memPct = orders.length > 0 ? (memOrders / orders.length) * 100 : 0;
+    const mMargin = mSales.map((s, i) => s > 0 ? (mProfit[i] / s) * 100 : 0);
+    const mAov = mSales.map((s, i) => mOrders[i] > 0 ? s / mOrders[i] : 0);
+    const mMemPct = mOrders.map((c, i) => c > 0 ? (mMem[i] / c) * 100 : 0);
 
     $('kpi-grid').innerHTML = `
       <div class="kpi-card">
         <div class="kpi-top"><span class="kpi-label">ยอดขายสุทธิ (Net Sales)</span><div class="kpi-icon"><i data-lucide="banknote"></i></div></div>
         <div class="kpi-val">${fmtMoney(totalSales)}</div>
         <div class="kpi-sub">จาก ${fmtNum(orders.length)} คำสั่งซื้อ (${fmtNum(items.length)} รายการ)</div>
+        ${svgSparkline(mSales, '#4f46e5', 'sales')}
       </div>
       <div class="kpi-card">
         <div class="kpi-top"><span class="kpi-label">กำไรขั้นต้น (Gross Profit)</span><div class="kpi-icon"><i data-lucide="trending-up"></i></div></div>
         <div class="kpi-val">${fmtMoney(totalProfit)}</div>
         <div class="kpi-sub">อัตรากำไรขั้นต้นเฉลี่ย ${fmtPct(margin)}</div>
+        ${svgSparkline(mProfit, '#059669', 'profit')}
       </div>
       <div class="kpi-card">
         <div class="kpi-top"><span class="kpi-label">อัตรากำไรขั้นต้น (Margin)</span><div class="kpi-icon"><i data-lucide="percent"></i></div></div>
         <div class="kpi-val">${fmtPct(margin)}</div>
         <div class="kpi-sub">หลังหักส่วนลดและต้นทุนสินค้า</div>
+        ${svgSparkline(mMargin, '#0ea5e9', 'margin')}
       </div>
       <div class="kpi-card">
         <div class="kpi-top"><span class="kpi-label">ยอดเฉลี่ยต่อบิล (AOV)</span><div class="kpi-icon"><i data-lucide="shopping-bag"></i></div></div>
         <div class="kpi-val">${fmtMoney2(aov)}</div>
         <div class="kpi-sub">เฉลี่ย ${(totalQty / orders.length).toFixed(1)} ชิ้น / บิล</div>
+        ${svgSparkline(mAov, '#f59e0b', 'aov')}
       </div>
       <div class="kpi-card">
         <div class="kpi-top"><span class="kpi-label">สัดส่วนบิลสมาชิก</span><div class="kpi-icon"><i data-lucide="user-check"></i></div></div>
         <div class="kpi-val">${fmtPct(memPct)}</div>
         <div class="kpi-sub">สมาชิก ${fmtNum(memOrders)} บิล · Walk-in ${fmtNum(orders.length - memOrders)} บิล</div>
+        ${svgSparkline(mMemPct, '#8b5cf6', 'mem')}
       </div>
     `;
 
-    // Monthly Sales & Profit
-    const mSales = Array(12).fill(0), mProfit = Array(12).fill(0);
-    orders.forEach((o) => {
-      mSales[o.month - 1] += o.sales;
-      mProfit[o.month - 1] += o.profit;
-    });
+    // Monthly Sales & Profit (Gradient Bars + Smooth Line)
     const th = chartColors();
     const cMonth = getChart('chart-overview-monthly');
     cMonth.setOption({
@@ -302,7 +336,16 @@
       xAxis: { type: 'category', data: MONTHS_TH, axisLabel: { color: th.text } },
       yAxis: { type: 'value', axisLabel: { color: th.text, formatter: (v) => (v / 1000) + 'k' }, splitLine: { lineStyle: { color: th.grid } } },
       series: [
-        { name: 'ยอดขายสุทธิ (฿)', type: 'bar', data: mSales.map((v) => Math.round(v)), itemStyle: { color: '#4f46e5', borderRadius: [6, 6, 0, 0] } },
+        {
+          name: 'ยอดขายสุทธิ (฿)', type: 'bar', data: mSales.map((v) => Math.round(v)),
+          itemStyle: {
+            borderRadius: [7, 7, 0, 0],
+            color: new window.echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: '#4f46e5' },
+              { offset: 1, color: '#818cf8' }
+            ])
+          }
+        },
         { name: 'กำไรขั้นต้น (฿)', type: 'line', smooth: true, data: mProfit.map((v) => Math.round(v)), itemStyle: { color: '#059669' }, lineStyle: { width: 3 }, areaStyle: { color: 'rgba(5,150,105,0.12)' } }
       ]
     });
@@ -414,18 +457,25 @@
     });
     $('wsn-channel-trend').innerHTML = `<strong>What:</strong> ช่องทางหน้าร้านครองสัดส่วนหลักตลอดทั้งปี ขณะที่ Online และ LINE เติบโตเสริมในช่วงปลายปี · <strong>So What:</strong> ลูกค้าเริ่มคุ้นเคยกับการสั่งผ่าน LINE OA · <strong>Now What:</strong> จัดงบยิงโปรโมชันเฉพาะสมาชิก LINE OA ในปี 2568`;
 
-    // Branch Table
+    // Branch Table with Rank Badges & Progress Bars
     const sorted = [...bAgg].sort((a, b) => b.sales - a.sales);
-    $('table-branches').querySelector('tbody').innerHTML = sorted.map((b) => {
+    const maxBSales = Math.max(...sorted.map((b) => b.sales), 1);
+    $('table-branches').querySelector('tbody').innerHTML = sorted.map((b, i) => {
       const m = b.sales > 0 ? (b.profit / b.sales) * 100 : 0;
+      const pctW = Math.round((b.sales / maxBSales) * 100);
       return `
         <tr class="clickable" data-branch-idx="${b.idx}">
-          <td><code>${b.code}</code></td>
+          <td><span class="rank-badge ${i < 3 ? 'rank-' + (i + 1) : ''}">#${i + 1}</span> <code>${b.code}</code></td>
           <td><strong>${b.name}</strong></td>
           <td>${b.province}</td>
           <td class="num">${fmtNum(b.area)}</td>
           <td class="num">${fmtNum(b.orders)}</td>
-          <td class="num">${fmtMoney2(b.sales)}</td>
+          <td class="num">
+            <div class="prog-cell">
+              <span>${fmtMoney2(b.sales)}</span>
+              <div class="prog-track"><div class="prog-fill" style="width:${pctW}%"></div></div>
+            </div>
+          </td>
           <td class="num">${fmtMoney2(b.profit)}</td>
           <td class="num"><span class="pill ${m >= 32 ? 'pill-good' : 'pill-warn'}">${fmtPct(m)}</span></td>
           <td class="num">${fmtMoney(b.sales / b.area)}</td>
@@ -529,17 +579,24 @@
     });
     $('wsn-discount-impact').innerHTML = `<strong>What:</strong> เมื่อให้ส่วนลด 15–20% ยอดต่อบิล (AOV) อาจสูงขึ้น แต่ <strong>Gross Margin % ลดลงชัดเจน</strong> · <strong>So What:</strong> การลดราคาเกิน 10% กัดกร่อนกำไรขั้นต้น · <strong>Now What:</strong> จำกัดส่วนลดสูงสุดไม่เกิน 10% หรือใช้เงื่อนไขยอดซื้อขั้นต่ำ`;
 
-    // Top 10 Products Table
+    // Top 10 Products Table with Rank & Progress Bar
     const topProds = [...prodAgg].sort((a, b) => b.sales - a.sales).slice(0, 10);
-    $('table-top-products').querySelector('tbody').innerHTML = topProds.map((p) => {
+    const maxPSales = Math.max(...topProds.map((p) => p.sales), 1);
+    $('table-top-products').querySelector('tbody').innerHTML = topProds.map((p, i) => {
       const m = p.sales > 0 ? (p.profit / p.sales) * 100 : 0;
+      const pctW = Math.round((p.sales / maxPSales) * 100);
       return `
         <tr>
-          <td><code>${p.id}</code></td>
+          <td><span class="rank-badge ${i < 3 ? 'rank-' + (i + 1) : ''}">#${i + 1}</span> <code>${p.id}</code></td>
           <td><strong>${p.name}</strong></td>
           <td>${p.category}</td>
           <td class="num">${fmtNum(p.qty)}</td>
-          <td class="num">${fmtMoney2(p.sales)}</td>
+          <td class="num">
+            <div class="prog-cell">
+              <span>${fmtMoney2(p.sales)}</span>
+              <div class="prog-track"><div class="prog-fill" style="width:${pctW}%"></div></div>
+            </div>
+          </td>
           <td class="num">${fmtMoney2(p.profit)}</td>
           <td class="num"><span class="pill ${m >= 30 ? 'pill-good' : 'pill-warn'}">${fmtPct(m)}</span></td>
         </tr>
