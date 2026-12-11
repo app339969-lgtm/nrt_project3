@@ -289,11 +289,16 @@
   function chartColors() {
     const dark = document.documentElement.getAttribute('data-theme') === 'dark';
     return {
+      dark,
       text: dark ? '#cbd5e1' : '#475569',
       title: dark ? '#f8fafc' : '#0f172a',
       grid: dark ? '#263148' : '#e2e8f0',
       tooltipBg: dark ? '#111827' : '#ffffff',
       tooltipBorder: dark ? '#334155' : '#cbd5e1',
+      palette: dark
+        ? ['#818cf8', '#34d399', '#38bdf8', '#fbbf24', '#f472b6', '#a78bfa']
+        : PALETTE,
+      glow: (color, blur = 14) => (dark ? { shadowBlur: blur, shadowColor: color } : {}),
     };
   }
 
@@ -338,7 +343,7 @@
         </linearGradient>
       </defs>
       <path d="${areaPath}" fill="url(#${gradId})"/>
-      <path class="kpi-spark-line" pathLength="100" d="${linePath}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path class="kpi-spark-line" pathLength="100" d="${linePath}" fill="none" stroke="currentColor" style="color:${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>`;
   }
 
@@ -440,13 +445,20 @@
           animationDuration: 800, animationEasing: 'cubicOut', animationDelay: (idx) => idx * 45,
           itemStyle: {
             borderRadius: [7, 7, 0, 0],
+            ...th.glow('#818cf8', 16),
             color: new window.echarts.graphic.LinearGradient(0, 0, 0, 1, [
-              { offset: 0, color: '#4f46e5' },
-              { offset: 1, color: '#818cf8' }
+              { offset: 0, color: th.dark ? '#818cf8' : '#4f46e5' },
+              { offset: 1, color: th.dark ? '#4f46e5' : '#818cf8' }
             ])
           }
         },
-        { name: 'กำไรขั้นต้น (฿)', type: 'line', smooth: true, animationDuration: 950, data: mProfit.map((v) => Math.round(v)), itemStyle: { color: '#059669' }, lineStyle: { width: 3 }, areaStyle: { color: 'rgba(5,150,105,0.12)' } }
+        {
+          name: 'กำไรขั้นต้น (฿)', type: 'line', smooth: true, animationDuration: 950,
+          data: mProfit.map((v) => Math.round(v)),
+          itemStyle: { color: th.dark ? '#34d399' : '#059669' },
+          lineStyle: { width: 3, ...th.glow('#34d399', 16) },
+          areaStyle: { color: th.dark ? 'rgba(52,211,153,0.2)' : 'rgba(5,150,105,0.12)' }
+        }
       ]
     });
 
@@ -466,8 +478,8 @@
       tooltip: { trigger: 'item', formatter: '{b}: ฿{c} ({d}%)', backgroundColor: th.tooltipBg, textStyle: { color: th.title } },
       title: { text: fmtMoney(totalSales), subtext: 'ยอดขายรวม', left: 'center', top: '37%', textStyle: { fontSize: 15, fontWeight: 700, color: th.title }, subtextStyle: { fontSize: 11, color: th.text } },
       legend: { bottom: 0, textStyle: { color: th.text } },
-      color: PALETTE,
-      series: [{ type: 'pie', radius: ['52%', '76%'], center: ['50%', '44%'], itemStyle: { borderRadius: 7, borderColor: th.tooltipBg, borderWidth: 3 }, label: { show: false }, data: chData }]
+      color: th.palette,
+      series: [{ type: 'pie', radius: ['52%', '76%'], center: ['50%', '44%'], itemStyle: { borderRadius: 7, borderColor: th.tooltipBg, borderWidth: 3, ...th.glow('#38bdf8', 14) }, label: { show: false }, data: chData }]
     });
     const topCh = [...chData].sort((a, b) => b.value - a.value)[0];
     $('wsn-overview-channel').innerHTML = `<strong>What:</strong> ช่องทางหลักคือ <strong>${topCh.name}</strong> (${fmtMoney(topCh.value)}) · <strong>So What:</strong> ลูกค้ายังพึ่งพาหน้าร้านเป็นหลักแต่ช่องทางดิจิทัลมีโอกาสโต · <strong>Now What:</strong> ผลักดันแคมเปญข้ามช่องทาง (O2O) ผ่าน LINE OA`;
@@ -486,11 +498,11 @@
         {
           name: 'ยอดขายสุทธิ', type: 'bar', data: bSales.map((v) => Math.round(v)),
           label: { show: true, position: 'top', color: th.text, fontSize: 10, formatter: (p) => p.value ? `${Math.round(p.value / 1000)}k` : '' },
-          itemStyle: { borderRadius: [6, 6, 0, 0], color: new window.echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: '#4f46e5' }, { offset: 1, color: '#818cf8' }]) }
+          itemStyle: { borderRadius: [6, 6, 0, 0], ...th.glow('#818cf8', 14), color: new window.echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: th.dark ? '#818cf8' : '#4f46e5' }, { offset: 1, color: th.dark ? '#4f46e5' : '#818cf8' }]) }
         },
         {
           name: 'กำไรขั้นต้น', type: 'bar', data: bProfit.map((v) => Math.round(v)),
-          itemStyle: { borderRadius: [6, 6, 0, 0], color: new window.echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: '#059669' }, { offset: 1, color: '#34d399' }]) }
+          itemStyle: { borderRadius: [6, 6, 0, 0], ...th.glow('#34d399', 14), color: new window.echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: th.dark ? '#34d399' : '#059669' }, { offset: 1, color: th.dark ? '#059669' : '#34d399' }]) }
         }
       ]
     });
@@ -662,8 +674,8 @@
       xAxis: { type: 'category', data: hours.map((h) => `${h}:00`), axisLabel: { color: th.text, fontSize: 10 } },
       yAxis: { type: 'value', name: 'บิล/วัน', axisLabel: { color: th.text }, splitLine: { lineStyle: { color: th.grid } } },
       series: [
-        { name: 'วันธรรมดา (จ.–ศ.) เฉลี่ย/วัน', type: 'line', smooth: true, data: wkdayAvg, itemStyle: { color: '#4f46e5' }, lineStyle: { width: 3 }, areaStyle: { color: 'rgba(79,70,229,0.10)' } },
-        { name: 'วันหยุด (ส.–อา.) เฉลี่ย/วัน', type: 'line', smooth: true, data: wkendAvg, itemStyle: { color: '#059669' }, lineStyle: { width: 3 }, areaStyle: { color: 'rgba(5,150,105,0.10)' } }
+        { name: 'วันธรรมดา (จ.–ศ.) เฉลี่ย/วัน', type: 'line', smooth: true, data: wkdayAvg, itemStyle: { color: th.dark ? '#818cf8' : '#4f46e5' }, lineStyle: { width: 3, ...th.glow('#818cf8', 14) }, areaStyle: { color: th.dark ? 'rgba(129,140,248,0.18)' : 'rgba(79,70,229,0.10)' } },
+        { name: 'วันหยุด (ส.–อา.) เฉลี่ย/วัน', type: 'line', smooth: true, data: wkendAvg, itemStyle: { color: th.dark ? '#34d399' : '#059669' }, lineStyle: { width: 3, ...th.glow('#34d399', 14) }, areaStyle: { color: th.dark ? 'rgba(52,211,153,0.18)' : 'rgba(5,150,105,0.10)' } }
       ]
     }, true);
     $('wsn-time-heatmap').innerHTML = `<strong>What:</strong> ช่วงเวลาขายดีที่สุดคือ <strong>${hours[peakIdx]}:00 น.</strong> (${fmtNum(totalByHour[peakIdx])} บิลรวมทั้งปี) และวันหยุด (ส.–อา.) มียอดบิลเฉลี่ยต่อวันสูงกว่าวันธรรมดา · <strong>So What:</strong> ความหนาแน่นลูกค้าต่างกันตามช่วงเวลา · <strong>Now What:</strong> เพิ่มพนักงานแคชเชียร์ช่วง <strong>${hours[peakIdx]}:00 น.</strong> และจัด Flash Deal ช่วงบ่ายวันธรรมดา`;
@@ -691,8 +703,8 @@
         { type: 'value', name: 'Margin %', axisLabel: { color: th.text, formatter: '{value}%' }, splitLine: { show: false } }
       ],
       series: [
-        { name: 'AOV (฿/บิล)', type: 'bar', data: discBuckets.map((b) => b.orders ? Math.round(b.sales / b.orders) : 0), itemStyle: { color: '#4f46e5', borderRadius: [5, 5, 0, 0] } },
-        { name: 'Gross Margin (%)', type: 'line', yAxisIndex: 1, smooth: true, data: discBuckets.map((b) => b.sales ? Number(((b.profit / b.sales) * 100).toFixed(1)) : 0), itemStyle: { color: '#e11d48' }, lineStyle: { width: 3 } }
+        { name: 'AOV (฿/บิล)', type: 'bar', data: discBuckets.map((b) => b.orders ? Math.round(b.sales / b.orders) : 0), itemStyle: { color: th.dark ? '#818cf8' : '#4f46e5', borderRadius: [5, 5, 0, 0], ...th.glow('#818cf8', 14) } },
+        { name: 'Gross Margin (%)', type: 'line', yAxisIndex: 1, smooth: true, data: discBuckets.map((b) => b.sales ? Number(((b.profit / b.sales) * 100).toFixed(1)) : 0), itemStyle: { color: th.dark ? '#fb7185' : '#e11d48' }, lineStyle: { width: 3, ...th.glow('#fb7185', 14) } }
       ]
     });
     $('wsn-discount-impact').innerHTML = `<strong>What:</strong> เมื่อให้ส่วนลด 15–20% ยอดต่อบิล (AOV) อาจสูงขึ้น แต่ <strong>Gross Margin % ลดลงชัดเจน</strong> · <strong>So What:</strong> การลดราคาเกิน 10% กัดกร่อนกำไรขั้นต้น · <strong>Now What:</strong> จำกัดส่วนลดสูงสุดไม่เกิน 10% หรือใช้เงื่อนไขยอดซื้อขั้นต่ำ`;
@@ -1122,7 +1134,8 @@
         ctx.fillRect(i * bw + bw * 0.22, h - bh, bw * 0.56, bh);
       }
 
-      // Two continuously flowing trend lines + area fills
+      // Two continuously flowing trend lines + area fills (neon boost in Dark Mode)
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
       const drawTrend = (amp, freq, speed, baseY, stroke, fillTop, showNodes) => {
         const pts = [];
         const step = 18;
@@ -1133,9 +1146,9 @@
         ctx.beginPath();
         pts.forEach(([x, y], idx) => (idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
         ctx.strokeStyle = stroke;
-        ctx.lineWidth = 2.2;
+        ctx.lineWidth = isDark ? 2.6 : 2.2;
         ctx.shadowColor = stroke;
-        ctx.shadowBlur = 10;
+        ctx.shadowBlur = isDark ? 20 : 10;
         ctx.stroke();
         ctx.shadowBlur = 0;
 
@@ -1155,14 +1168,17 @@
             const pulse = 2.5 + Math.sin(t * 3 + i) * 1.1;
             ctx.beginPath();
             ctx.arc(nx, ny, pulse, 0, Math.PI * 2);
-            ctx.fillStyle = '#ffffff';
+            ctx.fillStyle = isDark ? '#67e8f9' : '#ffffff';
+            ctx.shadowColor = '#22d3ee';
+            ctx.shadowBlur = isDark ? 14 : 0;
             ctx.fill();
+            ctx.shadowBlur = 0;
           }
         }
       };
 
-      drawTrend(h * 0.16, 0.0085, 1.35, h * 0.58, 'rgba(110, 231, 183, 0.55)', 'rgba(110, 231, 183, 0.16)', false);
-      drawTrend(h * 0.19, 0.0065, 1.85, h * 0.52, 'rgba(165, 243, 252, 0.78)', 'rgba(165, 243, 252, 0.22)', true);
+      drawTrend(h * 0.16, 0.0085, 1.35, h * 0.58, isDark ? 'rgba(52, 211, 153, 0.85)' : 'rgba(110, 231, 183, 0.55)', isDark ? 'rgba(52, 211, 153, 0.24)' : 'rgba(110, 231, 183, 0.16)', false);
+      drawTrend(h * 0.19, 0.0065, 1.85, h * 0.52, isDark ? 'rgba(34, 211, 238, 0.95)' : 'rgba(165, 243, 252, 0.78)', isDark ? 'rgba(34, 211, 238, 0.30)' : 'rgba(165, 243, 252, 0.22)', true);
 
       if (!reduced) {
         t += 0.018;
