@@ -460,9 +460,9 @@
     const cCat = getChart('chart-category-season');
     cCat.setOption({
       tooltip: { trigger: 'axis', backgroundColor: th.tooltipBg, textStyle: { color: th.title } },
-      legend: { data: RAW.categories, textStyle: { color: th.text, fontSize: 11 } },
+      legend: { top: 0, data: RAW.categories, textStyle: { color: th.text, fontSize: 11 } },
       color: PALETTE,
-      grid: { left: 55, right: 20, top: 45, bottom: 30 },
+      grid: { left: 55, right: 20, top: 64, bottom: 30 },
       xAxis: { type: 'category', data: MONTHS_TH, axisLabel: { color: th.text } },
       yAxis: { type: 'value', axisLabel: { color: th.text, formatter: (v) => (v / 1000) + 'k' }, splitLine: { lineStyle: { color: th.grid } } },
       series: RAW.categories.map((cat, ci) => ({
@@ -471,31 +471,34 @@
     });
     $('wsn-category-season').innerHTML = `<strong>What:</strong> หมวดสินค้าอุปโภคบริโภคและเครื่องดื่มขยับตัวสูงขึ้นในช่วงเทศกาล · <strong>So What:</strong> ความต้องการสินค้ามีความผันผวนตามฤดูกาล · <strong>Now What:</strong> จัดชุดสินค้า (Bundle) ตามฤดูกาลเพื่อดันยอดขายหมวดรอง`;
 
-    // Time Heatmap (Day of week x Hour)
-    const heat = {};
-    let maxHeat = 1;
-    orders.forEach((o) => {
-      const k = `${o.hour},${o.dow}`;
-      heat[k] = (heat[k] || 0) + 1;
-      if (heat[k] > maxHeat) maxHeat = heat[k];
-    });
+    // Peak Hours Chart: Weekday (Mon-Fri) vs Weekend (Sat-Sun)
     const hours = Array.from({ length: 16 }, (_, i) => i + 7); // 07:00 - 22:00
-    const heatData = [];
-    hours.forEach((h, hi) => {
-      for (let d = 0; d < 7; d++) {
-        heatData.push([hi, d, heat[`${h},${d}`] || 0]);
-      }
+    const wkday = Array(hours.length).fill(0);
+    const wkend = Array(hours.length).fill(0);
+    orders.forEach((o) => {
+      const hIdx = o.hour - 7;
+      if (hIdx < 0 || hIdx >= hours.length) return;
+      if (o.dow >= 5) wkend[hIdx]++;
+      else wkday[hIdx]++;
     });
+    const wkdayAvg = wkday.map((c) => Number((c / 5).toFixed(1)));
+    const wkendAvg = wkend.map((c) => Number((c / 2).toFixed(1)));
+    const totalByHour = hours.map((_, i) => wkday[i] + wkend[i]);
+    const peakIdx = totalByHour.indexOf(Math.max(...totalByHour));
+
     const cHeat = getChart('chart-time-heatmap');
     cHeat.setOption({
-      tooltip: { position: 'top', formatter: (p) => `${DAYS_TH[p.data[1]]} เวลา ${hours[p.data[0]]}:00 น. — ${p.data[2]} บิล` },
-      grid: { left: 45, right: 20, top: 20, bottom: 45 },
+      tooltip: { trigger: 'axis', backgroundColor: th.tooltipBg, borderColor: th.tooltipBorder, textStyle: { color: th.title } },
+      legend: { top: 0, data: ['วันธรรมดา (จ.–ศ.) เฉลี่ย/วัน', 'วันหยุด (ส.–อา.) เฉลี่ย/วัน'], textStyle: { color: th.text, fontSize: 11 } },
+      grid: { left: 45, right: 20, top: 42, bottom: 30 },
       xAxis: { type: 'category', data: hours.map((h) => `${h}:00`), axisLabel: { color: th.text, fontSize: 10 } },
-      yAxis: { type: 'category', data: DAYS_TH, axisLabel: { color: th.text } },
-      visualMap: { min: 0, max: maxHeat, show: false, inRange: { color: ['#eef2ff', '#6366f1', '#312e81'] } },
-      series: [{ type: 'heatmap', data: heatData, label: { show: false } }]
-    });
-    $('wsn-time-heatmap').innerHTML = `<strong>What:</strong> ช่วงเวลาหนาแน่นกระจุกตัวในช่วงสายและเย็นวันหยุดสุดสัปดาห์ · <strong>So What:</strong> จัดสรรพนักงานแคชเชียร์ไม่เท่ากันทุกช่วงเวลา · <strong>Now What:</strong> เพิ่มพนักงานช่วง Peak Hours และจัด Flash Deal ช่วงบ่ายวันธรรมดา`;
+      yAxis: { type: 'value', name: 'บิล/วัน', axisLabel: { color: th.text }, splitLine: { lineStyle: { color: th.grid } } },
+      series: [
+        { name: 'วันธรรมดา (จ.–ศ.) เฉลี่ย/วัน', type: 'line', smooth: true, data: wkdayAvg, itemStyle: { color: '#4f46e5' }, lineStyle: { width: 3 }, areaStyle: { color: 'rgba(79,70,229,0.10)' } },
+        { name: 'วันหยุด (ส.–อา.) เฉลี่ย/วัน', type: 'line', smooth: true, data: wkendAvg, itemStyle: { color: '#059669' }, lineStyle: { width: 3 }, areaStyle: { color: 'rgba(5,150,105,0.10)' } }
+      ]
+    }, true);
+    $('wsn-time-heatmap').innerHTML = `<strong>What:</strong> ช่วงเวลาขายดีที่สุดคือ <strong>${hours[peakIdx]}:00 น.</strong> (${fmtNum(totalByHour[peakIdx])} บิลรวมทั้งปี) และวันหยุด (ส.–อา.) มียอดบิลเฉลี่ยต่อวันสูงกว่าวันธรรมดา · <strong>So What:</strong> ความหนาแน่นลูกค้าต่างกันตามช่วงเวลา · <strong>Now What:</strong> เพิ่มพนักงานแคชเชียร์ช่วง <strong>${hours[peakIdx]}:00 น.</strong> และจัด Flash Deal ช่วงบ่ายวันธรรมดา`;
 
     // Discount Impact (Q3)
     const discBuckets = [
