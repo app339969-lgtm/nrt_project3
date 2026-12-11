@@ -233,7 +233,10 @@
           </div>
         </div>
         <div class="filter-meta">
-          <span id="filter-summary">แสดงทั้งหมด 6,842 บิล · 20,752 รายการ</span>
+          <div class="filter-meta-left">
+            <span id="filter-summary">แสดงทั้งหมด 6,842 บิล · 20,752 รายการ</span>
+            <div id="active-filter-chips" class="filter-chips"></div>
+          </div>
           <button id="btn-reset-filters" class="btn btn-ghost btn-sm">
             <i data-lucide="rotate-ccw"></i>
             <span>รีเซ็ตตัวกรอง</span>
@@ -690,5 +693,7 @@
       </div>
     </div>
   </div>
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
 </body>
 </html>

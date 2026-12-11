@@ -309,8 +309,37 @@ html, body {
 .search-wrap input { width: 100%; padding-left: 30px; }
 .filter-meta {
   margin-top: 10px; display: flex; align-items: center; justify-content: space-between;
-  font-size: 0.78rem; color: var(--text-subtle);
+  gap: 10px; flex-wrap: wrap; font-size: 0.78rem; color: var(--text-subtle);
 }
+.filter-meta-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.filter-chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.filter-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 9px; border-radius: 999px; font-size: 0.73rem; font-weight: 500;
+  background: var(--primary-soft); color: var(--primary); border: 1px solid rgba(79,70,229,0.2);
+}
+.filter-chip button {
+  background: none; border: none; color: inherit; cursor: pointer;
+  font-size: 0.85rem; line-height: 1; padding: 0 2px; font-weight: 700;
+}
+
+.data-table th.sortable { cursor: pointer; user-select: none; transition: color 0.15s ease; }
+.data-table th.sortable:hover { color: var(--primary); }
+.data-table th.sortable.sorted { color: var(--primary); }
+
+.toast-container {
+  position: fixed; bottom: 20px; right: 20px; z-index: 80;
+  display: grid; gap: 8px; pointer-events: none;
+}
+.toast {
+  background: #0f172a; color: #f8fafc; padding: 10px 16px; border-radius: 12px;
+  font-size: 0.83rem; font-weight: 500; box-shadow: var(--shadow-lg);
+  border: 1px solid rgba(255,255,255,0.12);
+  display: inline-flex; align-items: center; gap: 8px;
+  animation: toastIn 0.2s ease;
+}
+.toast-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
 /* ==================== CONTENT & CARDS ==================== */
 .dashboard-content { padding: 22px 24px 48px; }

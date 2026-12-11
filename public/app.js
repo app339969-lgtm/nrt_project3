@@ -28,6 +28,73 @@
     if (window.lucide) window.lucide.createIcons();
   }
 
+  function showToast(msg) {
+    const box = $('toast-container');
+    if (!box) return;
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.innerHTML = `<span class="toast-dot"></span><span>${msg}</span>`;
+    box.appendChild(el);
+    setTimeout(() => el.remove(), 2600);
+  }
+
+  function animateKpiValues() {
+    document.querySelectorAll('.kpi-val[data-target]').forEach((el) => {
+      const target = Number(el.dataset.target);
+      const kind = el.dataset.fmt || 'money';
+      const t0 = performance.now();
+      const dur = 360;
+      const step = (now) => {
+        const p = Math.min(1, (now - t0) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const val = target * eased;
+        if (kind === 'money') el.textContent = fmtMoney(val);
+        else if (kind === 'money2') el.textContent = fmtMoney2(val);
+        else if (kind === 'pct') el.textContent = fmtPct(val);
+        else el.textContent = fmtNum(Math.round(val));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }
+
+  function renderFilterChips() {
+    const wrap = $('active-filter-chips');
+    if (!wrap) return;
+    const chips = [];
+    const ms = Number($('f-month-start').value);
+    const me = Number($('f-month-end').value);
+    if (ms !== 1 || me !== 12) {
+      chips.push({ label: `เดือน: ${MONTHS_TH[ms - 1]}–${MONTHS_TH[me - 1]}`, clear: () => { $('f-month-start').value = '1'; $('f-month-end').value = '12'; } });
+    }
+    if ($('f-branch').value !== 'all') {
+      const b = RAW.branches[Number($('f-branch').value)];
+      chips.push({ label: `สาขา: ${b.name}`, clear: () => { $('f-branch').value = 'all'; } });
+    }
+    if ($('f-channel').value !== 'all') {
+      const c = RAW.channels[Number($('f-channel').value)];
+      chips.push({ label: `ช่องทาง: ${c}`, clear: () => { $('f-channel').value = 'all'; } });
+    }
+    if ($('f-category').value !== 'all') {
+      const cat = RAW.categories[Number($('f-category').value)];
+      chips.push({ label: `หมวด: ${cat}`, clear: () => { $('f-category').value = 'all'; } });
+    }
+    if ($('f-member').value !== 'all') {
+      const mLbl = $('f-member').value === 'member' ? 'สมาชิก' : 'Walk-in';
+      chips.push({ label: `ลูกค้า: ${mLbl}`, clear: () => { $('f-member').value = 'all'; } });
+    }
+    if ($('f-search').value.trim() !== '') {
+      chips.push({ label: `ค้นหา: "${$('f-search').value.trim()}"`, clear: () => { $('f-search').value = ''; } });
+    }
+    wrap.innerHTML = chips.map((c, idx) => `<span class="filter-chip">${c.label} <button type="button" data-chip="${idx}" aria-label="ลบตัวกรอง">×</button></span>`).join('');
+    wrap.querySelectorAll('button[data-chip]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        chips[Number(btn.dataset.chip)].clear();
+        renderAll();
+      });
+    });
+  }
+
   /* ==================== LOGIN & AUTH ==================== */
   function initAuth() {
     const loginScreen = $('login-screen');
@@ -201,6 +268,7 @@
     TELEMETRY.filterMs = Math.max(1, Math.round(performance.now() - t0));
     $('perf-text').textContent = `โหลด ${TELEMETRY.loadMs}ms · กรอง ${TELEMETRY.filterMs}ms`;
     $('filter-summary').textContent = `แสดง ${fmtNum(filteredOrders.length)} บิล · ${fmtNum(filteredItems.length)} รายการสินค้า`;
+    renderFilterChips();
 
     LAST_FILTERED = { orders: filteredOrders, items: filteredItems };
     return LAST_FILTERED;
@@ -296,35 +364,36 @@
     $('kpi-grid').innerHTML = `
       <div class="kpi-card">
         <div class="kpi-top"><span class="kpi-label">ยอดขายสุทธิ (Net Sales)</span><div class="kpi-icon"><i data-lucide="banknote"></i></div></div>
-        <div class="kpi-val">${fmtMoney(totalSales)}</div>
+        <div class="kpi-val" data-target="${totalSales.toFixed(2)}" data-fmt="money">${fmtMoney(totalSales)}</div>
         <div class="kpi-sub">จาก ${fmtNum(orders.length)} คำสั่งซื้อ (${fmtNum(items.length)} รายการ)</div>
         ${svgSparkline(mSales, '#4f46e5', 'sales')}
       </div>
       <div class="kpi-card">
         <div class="kpi-top"><span class="kpi-label">กำไรขั้นต้น (Gross Profit)</span><div class="kpi-icon"><i data-lucide="trending-up"></i></div></div>
-        <div class="kpi-val">${fmtMoney(totalProfit)}</div>
+        <div class="kpi-val" data-target="${totalProfit.toFixed(2)}" data-fmt="money">${fmtMoney(totalProfit)}</div>
         <div class="kpi-sub">อัตรากำไรขั้นต้นเฉลี่ย ${fmtPct(margin)}</div>
         ${svgSparkline(mProfit, '#059669', 'profit')}
       </div>
       <div class="kpi-card">
         <div class="kpi-top"><span class="kpi-label">อัตรากำไรขั้นต้น (Margin)</span><div class="kpi-icon"><i data-lucide="percent"></i></div></div>
-        <div class="kpi-val">${fmtPct(margin)}</div>
+        <div class="kpi-val" data-target="${margin.toFixed(2)}" data-fmt="pct">${fmtPct(margin)}</div>
         <div class="kpi-sub">หลังหักส่วนลดและต้นทุนสินค้า</div>
         ${svgSparkline(mMargin, '#0ea5e9', 'margin')}
       </div>
       <div class="kpi-card">
         <div class="kpi-top"><span class="kpi-label">ยอดเฉลี่ยต่อบิล (AOV)</span><div class="kpi-icon"><i data-lucide="shopping-bag"></i></div></div>
-        <div class="kpi-val">${fmtMoney2(aov)}</div>
+        <div class="kpi-val" data-target="${aov.toFixed(2)}" data-fmt="money2">${fmtMoney2(aov)}</div>
         <div class="kpi-sub">เฉลี่ย ${(totalQty / orders.length).toFixed(1)} ชิ้น / บิล</div>
         ${svgSparkline(mAov, '#f59e0b', 'aov')}
       </div>
       <div class="kpi-card">
         <div class="kpi-top"><span class="kpi-label">สัดส่วนบิลสมาชิก</span><div class="kpi-icon"><i data-lucide="user-check"></i></div></div>
-        <div class="kpi-val">${fmtPct(memPct)}</div>
+        <div class="kpi-val" data-target="${memPct.toFixed(2)}" data-fmt="pct">${fmtPct(memPct)}</div>
         <div class="kpi-sub">สมาชิก ${fmtNum(memOrders)} บิล · Walk-in ${fmtNum(orders.length - memOrders)} บิล</div>
         ${svgSparkline(mMemPct, '#8b5cf6', 'mem')}
       </div>
     `;
+    animateKpiValues();
 
     // Monthly Sales & Profit (Gradient Bars + Smooth Line)
     const th = chartColors();
@@ -350,9 +419,12 @@
       ]
     });
 
-    const maxMIdx = mSales.indexOf(Math.max(...mSales));
-    const minMIdx = mSales.indexOf(Math.min(...mSales.filter((v) => v > 0)));
-    $('wsn-overview-monthly').innerHTML = `<strong>What:</strong> ยอดขายสูงสุดในเดือน <strong>${MONTHS_TH[maxMIdx]}</strong> (${fmtMoney(mSales[maxMIdx])}) และต่ำสุดในเดือน <strong>${MONTHS_TH[minMIdx]}</strong> (${fmtMoney(mSales[minMIdx])}) · <strong>So What:</strong> มีช่วงพีกชัดเจนตามฤดูกาลและเทศกาล · <strong>Now What:</strong> เตรียมสต็อกและงบโปรโมชันล่วงหน้าก่อนเดือนพีก 1 เดือน`;
+    const activeMonths = mSales.map((s, i) => ({ s, i })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s);
+    const maxM = activeMonths[0];
+    const minM = activeMonths[activeMonths.length - 1];
+    $('wsn-overview-monthly').innerHTML = activeMonths.length === 1
+      ? `<strong>What:</strong> เดือน <strong>${MONTHS_TH[maxM.i]}</strong> มียอดขายสุทธิ ${fmtMoney(maxM.s)} · <strong>So What:</strong> แสดงผลเฉพาะช่วงเดือนที่เลือก · <strong>Now What:</strong> ขยายช่วงเดือนเพื่อเปรียบเทียบแนวโน้มทั้งปี`
+      : `<strong>What:</strong> ยอดขายสูงสุดในเดือน <strong>${MONTHS_TH[maxM.i]}</strong> (${fmtMoney(maxM.s)}) และต่ำสุดในเดือน <strong>${MONTHS_TH[minM.i]}</strong> (${fmtMoney(minM.s)}) · <strong>So What:</strong> มีช่วงพีกชัดเจนตามฤดูกาลและเทศกาล · <strong>Now What:</strong> เตรียมสต็อกและงบโปรโมชันล่วงหน้าก่อนเดือนพีก 1 เดือน`;
 
     // Channel Mix
     const chSales = Array(RAW.channels.length).fill(0);
@@ -386,9 +458,12 @@
     cBranch.off('click');
     cBranch.on('click', (p) => openBranchDrawer(p.dataIndex));
 
-    const bestB = bSales.indexOf(Math.max(...bSales));
-    const lowB = bSales.indexOf(Math.min(...bSales));
-    $('wsn-overview-branch').innerHTML = `<strong>What:</strong> <strong>${RAW.branches[bestB].name}</strong> ทำยอดสูงสุด (${fmtMoney(bSales[bestB])}) ส่วน <strong>${RAW.branches[lowB].name}</strong> ต่ำสุด (${fmtMoney(bSales[lowB])}) · <strong>So What:</strong> ขนาดพื้นที่และทำเลส่งผลต่อยอดขายรวม · <strong>Now What:</strong> คลิกแท่งกราฟเพื่อดูประสิทธิภาพต่อ ตร.ม. ของแต่ละสาขา`;
+    const activeBranches = bSales.map((s, i) => ({ s, i })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s);
+    const bestB = activeBranches[0].i;
+    const lowB = activeBranches[activeBranches.length - 1].i;
+    $('wsn-overview-branch').innerHTML = activeBranches.length === 1
+      ? `<strong>What:</strong> กำลังแสดงข้อมูลเฉพาะสาขา <strong>${RAW.branches[bestB].name}</strong> (${fmtMoney(bSales[bestB])}) · <strong>So What:</strong> คลิกแท่งกราฟเพื่อดูรายละเอียดเจาะลึกของสาขานี้ · <strong>Now What:</strong> รีเซ็ตตัวกรองสาขาหากต้องการเทียบกับอีก 4 สาขา`
+      : `<strong>What:</strong> <strong>${RAW.branches[bestB].name}</strong> ทำยอดสูงสุด (${fmtMoney(bSales[bestB])}) ส่วน <strong>${RAW.branches[lowB].name}</strong> ต่ำสุด (${fmtMoney(bSales[lowB])}) · <strong>So What:</strong> ขนาดพื้นที่และทำเลส่งผลต่อยอดขายรวม · <strong>Now What:</strong> คลิกแท่งกราฟเพื่อดูประสิทธิภาพต่อ ตร.ม. ของแต่ละสาขา`;
 
     // Executive Insights (5 Qs summary)
     $('executive-insights').innerHTML = `
@@ -398,7 +473,7 @@
       </div>
       <div class="insight-item" data-jump="seasonality">
         <h4>Q2 · ฤดูกาลและช่วงพีก</h4>
-        <p>ยอดขายพีกในเดือน <strong>${MONTHS_TH[maxMIdx]}</strong> ควรวางแผนสต็อกหมวดสินค้าขายดีและจัดกะพนักงานตาม Heatmap ช่วงเวลา</p>
+        <p>ยอดขายพีกในเดือน <strong>${MONTHS_TH[maxM.i]}</strong> ควรวางแผนสต็อกหมวดสินค้าขายดีและจัดกะพนักงานตาม Heatmap ช่วงเวลา</p>
       </div>
       <div class="insight-item" data-jump="seasonality">
         <h4>Q3 · ความคุ้มค่าของส่วนลด</h4>
@@ -689,17 +764,21 @@
     const cData = [];
     for (let i = 0; i < corr.labels.length; i++) {
       for (let j = 0; j < corr.labels.length; j++) {
-        cData.push([j, i, corr.matrix[i][j]]);
+        const val = corr.matrix[i][j];
+        cData.push({
+          value: [j, i, val],
+          label: { color: Math.abs(val) >= 0.45 ? '#ffffff' : '#0f172a', fontWeight: Math.abs(val) >= 0.45 ? 'bold' : 'normal' }
+        });
       }
     }
     const cCorr = getChart('chart-eda-corr');
     cCorr.setOption({
-      tooltip: { position: 'top', formatter: (p) => `${corr.labels[p.data[1]]} vs ${corr.labels[p.data[0]]}: r = ${p.data[2]}` },
-      grid: { left: 100, right: 20, top: 20, bottom: 55 },
-      xAxis: { type: 'category', data: corr.labels, axisLabel: { color: th.text, rotate: 20, fontSize: 10 } },
+      tooltip: { position: 'top', formatter: (p) => `${corr.labels[p.data.value[1]]} vs ${corr.labels[p.data.value[0]]}: r = ${p.data.value[2]}` },
+      grid: { left: 100, right: 20, top: 20, bottom: 72 },
+      xAxis: { type: 'category', data: corr.labels, axisLabel: { color: th.text, rotate: 18, fontSize: 10 } },
       yAxis: { type: 'category', data: corr.labels, axisLabel: { color: th.text, fontSize: 10 } },
-      visualMap: { min: -1, max: 1, show: false, inRange: { color: ['#e11d48', '#f8fafc', '#059669'] } },
-      series: [{ type: 'heatmap', data: cData, label: { show: true, color: '#0f172a', fontSize: 11 } }]
+      visualMap: { min: -1, max: 1, orient: 'horizontal', left: 'center', bottom: 4, itemWidth: 12, itemHeight: 110, textStyle: { color: th.text, fontSize: 10 }, inRange: { color: ['#e11d48', '#f8fafc', '#059669'] } },
+      series: [{ type: 'heatmap', data: cData, label: { show: true, fontSize: 11 } }]
     });
 
     const statNames = {
@@ -837,6 +916,7 @@
     $('f-member').value = 'all';
     $('f-search').value = '';
     renderAll();
+    showToast('รีเซ็ตตัวกรองทั้งหมดเรียบร้อย');
   }
 
   function exportFilteredCSV() {
@@ -864,6 +944,7 @@
     a.download = `nr_mart_2024_filtered_${orders.length}_orders.csv`;
     a.click();
     URL.revokeObjectURL(url);
+    showToast(`ส่งออก CSV สำเร็จ (${fmtNum(orders.length)} บิล)`);
   }
 
   function initEvents() {
