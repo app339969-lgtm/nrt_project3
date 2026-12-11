@@ -14,39 +14,40 @@
   },
   "customers": {
     "raw_rows": 1520,
-    "cleaned_rows": 1519,
-    "quarantined_rows": 1,
+    "cleaned_rows": 1500,
+    "quarantined_rows": 20,
     "gender_standardized_or_unknown": 724,
     "province_standardized": 197,
-    "birth_date_reformatted_dmy": 301,
     "birth_date_be_converted": 301,
     "birth_date_invalid_nulled": 15,
-    "signup_after_cutoff_quarantined": 1,
-    "duplicate_phone_rows_flagged": 40
+    "duplicate_phone_merged": 20
   },
   "orders": {
     "raw_rows": 6989,
-    "cleaned_rows": 6842,
-    "quarantined_rows": 87,
+    "cleaned_rows": 6894,
+    "quarantined_rows": 35,
     "exact_duplicates_removed": 60,
-    "conflicting_duplicate_rows_quarantined": 16,
-    "be_year_converted": 1032,
-    "outside_2024_cutoff_quarantined": 18,
+    "conflicting_duplicate_rows_quarantined": 8,
+    "be_year_converted": 1035,
+    "outside_2024_cutoff_quarantined": 15,
     "branch_case_fixed": 50,
     "invalid_branch_quarantined": 12,
-    "non_member_orders_kept": 2345,
-    "orphan_customer_quarantined": 41,
-    "channel_standardized_or_unknown": 2164,
-    "discount_decimal_to_pct_fixed": 98
+    "non_member_orders_kept": 2349,
+    "orphan_customer_kept": 40,
+    "channel_standardized_or_unknown": 1692,
+    "discount_decimal_to_pct_fixed": 99
   },
   "order_items": {
     "raw_rows": 21052,
-    "cleaned_rows": 20752,
-    "quarantined_rows": 300,
+    "cleaned_rows": 20885,
+    "quarantined_rows": 127,
+    "exact_duplicates_removed": 40,
     "orphan_product_quarantined": 35,
-    "parent_order_quarantined": 221,
-    "invalid_or_outlier_qty_quarantined": 44,
-    "unit_price_symbol_cleaned": 1113,
-    "unit_price_imputed_from_list": 415
+    "parent_order_quarantined": 82,
+    "qty_keying_error_quarantined": 10,
+    "returns_negative_qty_kept": 30,
+    "unit_price_symbol_cleaned": 1123,
+    "unit_price_imputed_from_list": 416,
+    "unit_price_x100_fixed": 25
   }
 }

@@ -615,7 +615,7 @@
             </div>
           </td>
           <td class="num">${fmtMoney2(b.profit)}</td>
-          <td class="num"><span class="pill ${m >= 32 ? 'pill-good' : 'pill-warn'}">${fmtPct(m)}</span></td>
+          <td class="num"><span class="pill ${m >= 25 ? 'pill-good' : 'pill-warn'}">${fmtPct(m)}</span></td>
           <td class="num">${fmtMoney(b.eff)}</td>
           <td><button class="btn btn-outline btn-sm">เจาะลึก</button></td>
         </tr>
@@ -717,7 +717,7 @@
         { name: 'Gross Margin (%)', type: 'line', yAxisIndex: 1, smooth: true, data: discBuckets.map((b) => b.sales ? Number(((b.profit / b.sales) * 100).toFixed(1)) : 0), itemStyle: { color: th.dark ? '#fb7185' : '#e11d48' }, lineStyle: { width: 3, ...th.glow('#fb7185', 14) } }
       ]
     });
-    $('wsn-discount-impact').innerHTML = `<strong>What:</strong> เมื่อให้ส่วนลด 15–20% ยอดต่อบิล (AOV) อาจสูงขึ้น แต่ <strong>Gross Margin % ลดลงชัดเจน</strong> · <strong>So What:</strong> การลดราคาเกิน 10% กัดกร่อนกำไรขั้นต้น · <strong>Now What:</strong> จำกัดส่วนลดสูงสุดไม่เกิน 10% หรือใช้เงื่อนไขยอดซื้อขั้นต่ำ`;
+    $('wsn-discount-impact').innerHTML = `<strong>What:</strong> ยิ่งให้ส่วนลดสูง Gross Margin % ยิ่งลดลงต่อเนื่องจาก <strong>27.0%</strong> (0%) เหลือเพียง <strong>8.7%</strong> (20%) และ AOV ไม่ได้เพิ่มขึ้น · <strong>So What:</strong> การลดราคาไม่ช่วยเพิ่มยอดต่อบิล แต่กัดกร่อนกำไร (r = -0.64) · <strong>Now What:</strong> ลดการใช้ส่วนลดพร่ำเพรื่อ โดยเฉพาะสาขา B03 (ส่วนลดเฉลี่ย 12.34%)`;
 
     // Top 10 Products Table with Rank, Progress Bar & Sort
     const enrichedP = prodAgg.map((p) => ({ ...p, margin: p.sales > 0 ? (p.profit / p.sales) * 100 : 0 }));
@@ -743,7 +743,7 @@
             </div>
           </td>
           <td class="num">${fmtMoney2(p.profit)}</td>
-          <td class="num"><span class="pill ${m >= 30 ? 'pill-good' : 'pill-warn'}">${fmtPct(m)}</span></td>
+          <td class="num"><span class="pill ${m >= 25 ? 'pill-good' : 'pill-warn'}">${fmtPct(m)}</span></td>
         </tr>
       `;
     }).join('');
@@ -796,7 +796,7 @@
       series: [
         { name: 'หญิง (F)', type: 'bar', stack: 'ag', data: ageKeys.map((k) => ag[k].F || 0), itemStyle: { color: th.dark ? '#f472b6' : '#ec4899', ...th.glow('#f472b6', 10) } },
         { name: 'ชาย (M)', type: 'bar', stack: 'ag', data: ageKeys.map((k) => ag[k].M || 0), itemStyle: { color: th.dark ? '#38bdf8' : '#0ea5e9', ...th.glow('#38bdf8', 10) } },
-        { name: 'ไม่ระบุ', type: 'bar', stack: 'ag', data: ageKeys.map((k) => ag[k].Unknown || 0), itemStyle: { color: '#94a3b8' } }
+        { name: 'ไม่ระบุ', type: 'bar', stack: 'ag', data: ageKeys.map((k) => ag[k]['ไม่ระบุ'] || 0), itemStyle: { color: '#94a3b8' } }
       ]
     });
 
@@ -883,9 +883,9 @@
     const m = RAW.meta.cleaning_metrics;
     $('dq-scorecards').innerHTML = `
       <div class="dq-card"><h4>1. Completeness (ความครบถ้วน)</h4><p>คงบิล Walk-in <strong>${fmtNum(m.orders.non_member_orders_kept)}</strong> บิล, เติมราคาว่าง <strong>${fmtNum(m.order_items.unit_price_imputed_from_list)}</strong> รายการ, เติมต้นทุนสินค้า <strong>${m.products.cost_price_imputed}</strong> รายการ</p></div>
-      <div class="dq-card"><h4>2. Accuracy (ความถูกต้อง)</h4><p>แปลงปี พ.ศ. <strong>${fmtNum(m.orders.be_year_converted + m.customers.birth_date_be_converted)}</strong> จุด, แก้ส่วนลดทศนิยม <strong>${m.orders.discount_decimal_to_pct_fixed}</strong> บิล, ล้าง ฿/บาท <strong>${fmtNum(m.order_items.unit_price_symbol_cleaned)}</strong> รายการ</p></div>
-      <div class="dq-card"><h4>3. Consistency (ความสอดคล้อง)</h4><p>ลบซ้ำเป๊ะ <strong>${m.orders.exact_duplicates_removed}</strong>, แยกบิลขัดแย้ง <strong>${m.orders.conflicting_duplicate_rows_quarantined}</strong>, ปรับชื่อช่องทางขาย <strong>${fmtNum(m.orders.channel_standardized_or_unknown)}</strong> บิล, FK Match 100%</p></div>
-      <div class="dq-card"><h4>4. Timeliness (ความทันเวลา)</h4><p>แยกบิลเกิน Cutoff 31 ธ.ค. 2024 ออก <strong>${m.orders.outside_2024_cutoff_quarantined}</strong> บิล และสมาชิกสมัครปี 2025 ออก <strong>${m.customers.signup_after_cutoff_quarantined}</strong> ราย</p></div>
+      <div class="dq-card"><h4>2. Accuracy (ความถูกต้อง)</h4><p>แปลงปี พ.ศ. <strong>${fmtNum(m.orders.be_year_converted + m.customers.birth_date_be_converted)}</strong> จุด, แก้ราคา ×100 <strong>${m.order_items.unit_price_x100_fixed}</strong> รายการ, แก้ส่วนลดทศนิยม <strong>${m.orders.discount_decimal_to_pct_fixed}</strong> บิล, ล้าง ฿/บาท <strong>${fmtNum(m.order_items.unit_price_symbol_cleaned)}</strong> รายการ</p></div>
+      <div class="dq-card"><h4>3. Consistency (ความสอดคล้อง)</h4><p>ลบซ้ำ <strong>${m.orders.exact_duplicates_removed + m.order_items.exact_duplicates_removed}</strong> แถว, รวมเบอร์ซ้ำ <strong>${m.customers.duplicate_phone_merged}</strong> คู่, ปรับช่องทาง <strong>${fmtNum(m.orders.channel_standardized_or_unknown)}</strong> บิล, FK 100%</p></div>
+      <div class="dq-card"><h4>4. Timeliness (ความทันเวลา)</h4><p>แยกบิลเกิน Cutoff 31 ธ.ค. 2024 ออก <strong>${m.orders.outside_2024_cutoff_quarantined}</strong> บิล และคงรายการคืนสินค้า <strong>${m.order_items.returns_negative_qty_kept}</strong> แถว</p></div>
     `;
 
     const tblNames = ['branches', 'products', 'customers', 'orders', 'order_items'];
@@ -907,7 +907,7 @@
     $('perf-telemetry').innerHTML = `
       <div class="perf-stat"><small>Initial Data Load Time</small><strong>${TELEMETRY.loadMs} ms</strong></div>
       <div class="perf-stat"><small>Live Filter Latency</small><strong>${TELEMETRY.filterMs} ms</strong></div>
-      <div class="perf-stat"><small>Pre-joined Payload Size</small><strong>805.7 KB</strong></div>
+      <div class="perf-stat"><small>Pre-joined Payload Size</small><strong>811.1 KB</strong></div>
       <div class="perf-stat"><small>Active Interactive Charts</small><strong>${TELEMETRY.chartCount} กราฟ</strong></div>
     `;
 

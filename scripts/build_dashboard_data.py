@@ -114,39 +114,48 @@ def main() -> None:
     ]
     prod_idx = {p["id"]: i for i, p in enumerate(products)}
 
-    channels = ["หน้าร้าน", "Online", "LINE", "Unknown"]
+    channels = ["หน้าร้าน", "Online", "LINE", "ไม่ระบุ"]
     chan_idx = {c: i for i, c in enumerate(channels)}
 
     payments = sorted({o["payment_method"] for o in orders_raw})
     pay_idx = {p: i for i, p in enumerate(payments)}
 
     cust_map = {c["customer_id"]: c for c in customers_raw}
-    tiers = ["Non-Member", "Bronze", "Silver", "Gold"]
+    tiers = ["ไม่ใช่สมาชิก", "Bronze", "Silver", "Gold", "สมาชิก-ไม่พบรหัส"]
     tier_idx = {t: i for i, t in enumerate(tiers)}
 
     # Pre-aggregate order totals from items
     order_sales = defaultdict(float)
     order_profit = defaultdict(float)
     order_qty = defaultdict(int)
+    orders_with_items = set()
     for it in items_raw:
         oid = it["order_id"]
+        orders_with_items.add(oid)
         order_sales[oid] += float(it["net_sales"])
         order_profit[oid] += float(it["gross_profit"])
         order_qty[oid] += int(it["qty"])
 
     orders_compact = []
     order_id_to_idx = {}
-    ref_date = datetime(2024, 12, 31, 23, 59, 59)
+    ref_date = datetime(2024, 12, 31, 23, 59, 0)
 
     # RFM accumulators
     cust_orders = defaultdict(list)
 
     for o in orders_raw:
         oid = o["order_id"]
+        if oid not in orders_with_items:
+            continue
         dt = datetime.strptime(o["order_datetime"], "%Y-%m-%d %H:%M:%S")
         cid = o["customer_id"]
         is_mem = 1 if o["is_member"] == "True" else 0
-        t_name = cust_map[cid]["member_tier"] if (is_mem and cid in cust_map) else "Non-Member"
+        if is_mem and cid in cust_map:
+            t_name = cust_map[cid]["member_tier"]
+        elif o.get("customer_type") == "สมาชิก-ไม่พบรหัส":
+            t_name = "สมาชิก-ไม่พบรหัส"
+        else:
+            t_name = "ไม่ใช่สมาชิก"
         ns = round(order_sales[oid], 2)
         gp = round(order_profit[oid], 2)
         qty = order_qty[oid]
@@ -191,7 +200,7 @@ def main() -> None:
     demo_tier = Counter(c["member_tier"] for c in customers_raw)
 
     age_groups = Counter()
-    age_gender = defaultdict(lambda: {"F": 0, "M": 0, "Unknown": 0})
+    age_gender = defaultdict(lambda: {"F": 0, "M": 0, "ไม่ระบุ": 0})
     for c in customers_raw:
         if c["birth_date"]:
             by = int(c["birth_date"][:4])
@@ -209,7 +218,8 @@ def main() -> None:
         else:
             grp = "ไม่ระบุ"
         age_groups[grp] += 1
-        age_gender[grp][c["gender"]] += 1
+        g_key = c["gender"] if c["gender"] in ("F", "M") else "ไม่ระบุ"
+        age_gender[grp][g_key] += 1
 
     # RFM segmentation for active members
     rfm_records = []

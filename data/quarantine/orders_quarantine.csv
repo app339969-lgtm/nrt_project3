@@ -1,88 +1,36 @@
 order_id,order_datetime,branch_code,customer_id,channel,payment_method,discount_pct,quarantine_reason
-ORD105717,2024-11-09 19:59,B01,C09036,หน้าร้าน,QR พร้อมเพย์,10.0,orphan_customer_id:C09036
-ORD102959,2024-06-05 11:58,B02,C09019,หน้าร้าน ,QR พร้อมเพย์,0.0,orphan_customer_id:C09019
-ORD102669,19/05/2024 19:01,B05,C09011,Store,เงินสด,0.0,orphan_customer_id:C09011
-ORD101516,2024-03-24 08:11,B01,C09030,LINE,QR พร้อมเพย์,0.0,orphan_customer_id:C09030
-ORD102309,2024-04-30 09:28,B02,,หน้าร้าน,บัตรเครดิต,10.0,conflicting_duplicate_order_id
-ORD102309,2024-04-30 09:28,B04,,หน้าร้าน,เงินสด,10.0,conflicting_duplicate_order_id
-ORD105893,2024-11-17 16:31,B02,C09027,หน้าร้าน,QR พร้อมเพย์,0.0,orphan_customer_id:C09027
-ORD103206,20/06/2024 15:29,B04,C00731,หน้าร้าน,QR พร้อมเพย์,0.0,conflicting_duplicate_order_id
 ORD103206,20/06/2024 15:29,B01,C00731,หน้าร้าน,เงินสด,0.0,conflicting_duplicate_order_id
-ORD101946,2025-04-14 17:43,B01,C00085,หน้าร้าน,เงินสด,0.0,outside_2024_cutoff
-ORD102280,28/04/2567 19:42,B04,C09009,store ,QR พร้อมเพย์,0.0,orphan_customer_id:C09009
-ORD104375,2024-08-27 19:13,B06,C01220,store ,QR พร้อมเพย์,0.0,invalid_branch_code:B06
-ORD105964,2024-11-21 07:13,B06,,หน้าร้าน ,QR พร้อมเพย์,10.0,invalid_branch_code:B06
-ORD105237,15/10/2567 19:29,B03,C09032,Store,QR พร้อมเพย์,10.0,orphan_customer_id:C09032
-ORD102642,2025-05-18 16:37,B04,,ONLINE,บัตรเครดิต,5.0,outside_2024_cutoff
-ORD103329,2024-06-27 21:58,b05,C09025,หน้าร้าน,QR พร้อมเพย์,5.0,orphan_customer_id:C09025
-ORD103909,29/07/2024 08:50,B03,C09018,LINE,เงินสด,0.1,orphan_customer_id:C09018
-ORD100539,30/01/2567 11:59,B02,C09002,Store,เงินสด,5.0,orphan_customer_id:C09002
-ORD100023,2024-01-02 12:11,B03,C09021,หน้าร้าน,เงินสด,20.0,orphan_customer_id:C09021
-ORD100351,2024-01-21 08:09,B01,C09020,หน้าร้าน,เงินสด,5.0,orphan_customer_id:C09020
-ORD106384,2025-12-11 08:29,B02,C00257,Online,QR พร้อมเพย์,0.1,outside_2024_cutoff
-ORD103728,2024-07-20 13:25,B03,C09037,Online,QR พร้อมเพย์,15.0,orphan_customer_id:C09037
-ORD100010,2025-01-01 20:29,B04,,store ,QR พร้อมเพย์,0.0,outside_2024_cutoff
-ORD104822,2024-09-21 19:00,B06,C01468,LINE,QR พร้อมเพย์,0.0,invalid_branch_code:B06
-ORD103454,2024-07-04 15:02,B02,C09015,หน้าร้าน,เงินสด,10.0,orphan_customer_id:C09015
-ORD102645,18/05/2024 18:06,B05,C09012,store ,เงินสด,0.0,orphan_customer_id:C09012
-ORD103950,2025-07-31 22:47,B05,C00004,,บัตรเครดิต,0.0,outside_2024_cutoff
-ORD101714,03/04/2567 07:05,B02,C09017,LINE,เงินสด,0.0,orphan_customer_id:C09017
-ORD105163,2025-10-11 16:24,B02,C01422,หน้าร้าน,บัตรเครดิต,0.0,outside_2024_cutoff
-ORD104372,2024-08-27 17:02,B04,C09000,LINE,เงินสด,0.0,orphan_customer_id:C09000
-ORD101083,29/02/2567 21:03,B02,C01085,,บัตรเครดิต,0.0,outside_2024_cutoff
-ORD105987,2024-11-22 12:05,B05,C01048,,เงินสด,0.0,orphan_customer_id:C01048
-ORD103275,2024-06-24 21:05,B04,C09010,หน้าร้าน,QR พร้อมเพย์,5.0,orphan_customer_id:C09010
-ORD104382,2024-08-28 09:16,B06,,หน้าร้าน,เงินสด,10.0,invalid_branch_code:B06
-ORD104428,2024-08-30 14:55,B04,C00944,LINE,เงินสด,0.0,conflicting_duplicate_order_id
 ORD104428,2024-08-30 14:55,B02,C00944,LINE,เงินสด,0.0,conflicting_duplicate_order_id
+ORD104970,30/09/2024 22:27,B01,C00809,store,เงินสด,0.0,conflicting_duplicate_order_id
+ORD105205,2024-10-13 07:11,B02,,หน้าร้าน,เงินสด,0.0,conflicting_duplicate_order_id
+ORD105719,2024-11-09 17:41,B02,,หน้าร้าน,เงินสด,0.0,conflicting_duplicate_order_id
+ORD100711,2024-02-07 11:47,B01,C00729,หน้าร้าน,เงินสด,0.0,conflicting_duplicate_order_id
+ORD102858,2024-05-30 16:14,B04,C00799,หน้าร้าน,เงินสด,5.0,conflicting_duplicate_order_id
+ORD102309,2024-04-30 09:28,B04,,หน้าร้าน,เงินสด,10.0,conflicting_duplicate_order_id
+ORD101946,2025-04-14 17:43,B01,C00085,หน้าร้าน,เงินสด,0.0,outside_2024_cutoff
+ORD104375,2024-08-27 19:13,B06,C01220,store,QR พร้อมเพย์,0.0,invalid_branch_code:B06
+ORD105964,2024-11-21 07:13,B06,,หน้าร้าน,QR พร้อมเพย์,10.0,invalid_branch_code:B06
+ORD102642,2025-05-18 16:37,B04,,ONLINE,บัตรเครดิต,5.0,outside_2024_cutoff
+ORD106384,2025-12-11 08:29,B02,C00257,Online,QR พร้อมเพย์,0.1,outside_2024_cutoff
+ORD100010,2025-01-01 20:29,B04,,store,QR พร้อมเพย์,0.0,outside_2024_cutoff
+ORD104822,2024-09-21 19:00,B06,C01468,LINE,QR พร้อมเพย์,0.0,invalid_branch_code:B06
+ORD103950,2025-07-31 22:47,B05,C00004,,บัตรเครดิต,0.0,outside_2024_cutoff
+ORD105163,2025-10-11 16:24,B02,C01422,หน้าร้าน,บัตรเครดิต,0.0,outside_2024_cutoff
+ORD104382,2024-08-28 09:16,B06,,หน้าร้าน,เงินสด,10.0,invalid_branch_code:B06
 ORD101450,2025-03-20 12:12,B04,C00567,ไลน์,เงินสด,0.0,outside_2024_cutoff
 ORD104640,2024-09-10 21:06,B06,C00500,หน้าร้าน,เงินสด,0.0,invalid_branch_code:B06
 ORD106757,2025-12-26 14:47,B01,C01480,Online,บัตรเครดิต,0.0,outside_2024_cutoff
-ORD102094,20/04/2568 15:33,B04,,store ,เงินสด,0.0,outside_2024_cutoff
-ORD100711,2024-02-07 11:47,B04,C00729,หน้าร้าน,เงินสด,0.0,conflicting_duplicate_order_id
-ORD100711,2024-02-07 11:47,B01,C00729,หน้าร้าน,เงินสด,0.0,conflicting_duplicate_order_id
-ORD101048,2024-02-26 19:41,B05,C09033,หน้าร้าน,QR พร้อมเพย์,0.0,orphan_customer_id:C09033
+ORD102094,20/04/2568 15:33,B04,,store,เงินสด,0.0,outside_2024_cutoff
 ORD104805,21-Sep-2024 18:54,B06,,หน้าร้าน,เงินสด,0.0,invalid_branch_code:B06
-ORD105204,2024-10-13 12:28,B05,C09039,หน้าร้าน ,บัตรเครดิต,0.0,orphan_customer_id:C09039
-ORD105524,30/10/2567 15:43,B02,C09038,Online,QR พร้อมเพย์,0.0,orphan_customer_id:C09038
 ORD105711,2025-11-08 12:56,B04,,line,บัตรเครดิต,0.0,outside_2024_cutoff
-ORD100163,2024-01-10 12:24,B01,C09008,หน้าร้าน,QR พร้อมเพย์,0.0,orphan_customer_id:C09008
-ORD105205,2024-10-13 07:11,B05,,หน้าร้าน,เงินสด,0.0,conflicting_duplicate_order_id
-ORD105205,2024-10-13 07:11,B02,,หน้าร้าน,เงินสด,0.0,conflicting_duplicate_order_id
 ORD103820,24-Jul-2025 22:12,B04,C00199,หน้าร้าน,QR พร้อมเพย์,0.0,outside_2024_cutoff
-ORD100511,2024-01-28 16:18,B05,C09016,,เงินสด,0.0,orphan_customer_id:C09016
 ORD103531,2024-07-08 10:33,B06,C00430,หน้าร้าน,QR พร้อมเพย์,0.0,invalid_branch_code:B06
-ORD106836,28/12/2024 18:59,B04,C09013,หน้าร้าน,QR พร้อมเพย์,5.0,orphan_customer_id:C09013
 ORD100861,2025-02-16 20:37,B02,,หน้าร้าน,QR พร้อมเพย์,0.0,outside_2024_cutoff
-ORD104131,2024-08-11 22:50,B01,C09001,หน้าร้าน ,QR พร้อมเพย์,0.0,orphan_customer_id:C09001
 ORD100651,2024-02-04 22:05,B06,,Store,QR พร้อมเพย์,0.0,invalid_branch_code:B06
 ORD101168,2025-03-05 20:39,B01,C00172,ไลน์,QR พร้อมเพย์,0.0,outside_2024_cutoff
-ORD104308,2024-08-23 21:52,B03,C09028,หน้าร้าน,บัตรเครดิต,15.0,orphan_customer_id:C09028
-ORD100835,2024-02-14 16:37,B04,C09026,store ,QR พร้อมเพย์,10.0,orphan_customer_id:C09026
-ORD105719,2024-11-09 17:41,B01,,หน้าร้าน,QR พร้อมเพย์,0.0,conflicting_duplicate_order_id
-ORD105719,2024-11-09 17:41,B02,,หน้าร้าน,เงินสด,0.0,conflicting_duplicate_order_id
-ORD101008,2024-02-24 13:29,B03,C09004,หน้าร้าน,QR พร้อมเพย์,20.0,orphan_customer_id:C09004
-ORD104970,30/09/2024 22:27,B02,C00809,store ,QR พร้อมเพย์,0.0,conflicting_duplicate_order_id
-ORD104970,30/09/2024 22:27,B01,C00809,store ,เงินสด,0.0,conflicting_duplicate_order_id
-ORD101113,2024-03-01 14:41,B05,C09014,หน้าร้าน,QR พร้อมเพย์,0.0,orphan_customer_id:C09014
-ORD102940,2024-06-04 12:27,B01,C09022,หน้าร้าน,QR พร้อมเพย์,0.0,orphan_customer_id:C09022
-ORD105518,2024-10-29 11:26,B03,C09023,หน้าร้าน,เงินสด,0.0,orphan_customer_id:C09023
-ORD101090,29/02/2567 22:24,B04,C01418,หน้าร้าน,เงินสด,0.0,outside_2024_cutoff
-ORD105771,2024-11-11 09:58,B03,C09031,หน้าร้าน,บัตรเครดิต,10.0,orphan_customer_id:C09031
-ORD106433,2024-12-13 09:25,B03,C09005,store ,บัตรเครดิต,0.0,orphan_customer_id:C09005
 ORD106310,08/12/2024 09:55,B06,C01325,หน้าร้าน,QR พร้อมเพย์,0.0,invalid_branch_code:B06
-ORD102014,17/04/2567 08:58,B01,C09024,หน้าร้าน,เงินสด,5.0,orphan_customer_id:C09024
-ORD102079,20/04/2567 18:57,B01,C09029,หน้าร้าน,เงินสด,0.0,orphan_customer_id:C09029
 ORD103602,2025-07-13 21:17,B01,C01064,หน้าร้าน,เงินสด,5.0,outside_2024_cutoff
-ORD104886,25/09/2567 09:00,B04,C09003,หน้าร้าน,เงินสด,0.0,orphan_customer_id:C09003
-ORD101006,24/02/2567 16:48,B03,C09035,line,บัตรเครดิต,15.0,orphan_customer_id:C09035
 ORD104677,14/09/2025 14:55,B01,C00683,หน้าร้าน,บัตรเครดิต,0.0,outside_2024_cutoff
 ORD101876,11/04/2024 18:29,B06,C00400,หน้าร้าน,QR พร้อมเพย์,10.0,invalid_branch_code:B06
-ORD101646,2024-03-31 13:50,B02,C09007,Store,เงินสด,10.0,orphan_customer_id:C09007
-ORD101924,13-Apr-2024 17:23,B01,C09006,Store,QR พร้อมเพย์,0.0,orphan_customer_id:C09006
-ORD102858,2024-05-30 16:14,B01,C00799,หน้าร้าน,เงินสด,5.0,conflicting_duplicate_order_id
-ORD102858,2024-05-30 16:14,B04,C00799,หน้าร้าน,เงินสด,5.0,conflicting_duplicate_order_id
-ORD101085,29/02/2567 17:53,B02,,Online,เงินสด,0.0,outside_2024_cutoff
-ORD103593,2024-07-12 14:44,B06,,หน้าร้าน ,QR พร้อมเพย์,5.0,invalid_branch_code:B06
-ORD103890,28/07/2024 18:38,B04,C09034,หน้าร้าน,เงินสด,0.0,orphan_customer_id:C09034
+ORD103593,2024-07-12 14:44,B06,,หน้าร้าน,QR พร้อมเพย์,5.0,invalid_branch_code:B06
 ORD101300,2024-03-12 14:50,B06,C01406,หน้าร้าน,เงินสด,15.0,invalid_branch_code:B06

@@ -209,10 +209,10 @@
           <h1>วิเคราะห์ข้อมูลยอดขาย NR Mart ปี 2024<br/>เพื่อวางแผนงบประมาณปี 2568</h1>
           <p>เปลี่ยนข้อมูลจากระบบ POS เก่า 3 ระบบ ให้เป็นแดชบอร์ดและข้อเสนอแนะเชิงกลยุทธ์ที่ผู้บริหารใช้ตัดสินใจได้จริง (5 สาขา · บุรีรัมย์ นครราชสีมา สุรินทร์)</p>
           <div class="grid-4" style="margin-top:4px;max-width:860px">
-            <div class="kpi"><small>ยอดขายสุทธิปี 2024</small><strong style="font-size:1.25rem">฿2,030,409.65</strong></div>
-            <div class="kpi green"><small>กำไรขั้นต้นรวม</small><strong style="font-size:1.25rem">฿659,077.70</strong></div>
-            <div class="kpi"><small>Gross Margin</small><strong style="font-size:1.25rem">32.46%</strong></div>
-            <div class="kpi green"><small>คำสั่งซื้อสะอาด</small><strong style="font-size:1.25rem">6,842 บิล</strong></div>
+            <div class="kpi"><small>ยอดขายสุทธิปี 2024</small><strong style="font-size:1.25rem">฿1,851,863.10</strong></div>
+            <div class="kpi green"><small>กำไรขั้นต้นรวม</small><strong style="font-size:1.25rem">฿473,152.65</strong></div>
+            <div class="kpi"><small>Gross Margin</small><strong style="font-size:1.25rem">25.55%</strong></div>
+            <div class="kpi green"><small>คำสั่งซื้อสะอาด</small><strong style="font-size:1.25rem">6,893 บิล</strong></div>
           </div>
           <div class="agenda-pills">
             <span class="agenda-pill">1. ปัญหา &amp; เป้าหมาย</span>
@@ -231,8 +231,8 @@
       <section class="slide" data-notes="โจทย์หลักคือผู้บริหารต้องการวางแผนงบปี 2568 แต่ข้อมูลดิบมาจาก POS เก่า 3 ระบบที่รวมกันโดยไม่ตรวจสอบ เราพบปัญหาถึง 390 แถวที่ต้องคัดแยก และอีกหลายพันจุดที่ต้องปรับมาตรฐานก่อนวิเคราะห์ครับ (0:45–1:45)">
         <div>
           <div class="slide-top"><span class="tag">1. ปัญหา &amp; เป้าหมาย</span></div>
-          <h2 class="slide-h1">ข้อมูล POS เก่า 3 ระบบมีจุดเสี่ยง 390 แถวที่ต้องคลีนก่อนตัดสินใจ</h2>
-          <p class="slide-sub">หากนำข้อมูลดิบไปคำนวณทันที จะเกิดตัวเลขเพี้ยนจากปี พ.ศ. ปน ค.ศ., ส่วนลดทศนิยม, บิลซ้ำ และ Outlier (qty = 999)</p>
+          <h2 class="slide-h1">ข้อมูล POS เก่า 3 ระบบมีจุดเสี่ยง 162 แถวที่ต้องคัดแยกก่อนตัดสินใจ</h2>
+          <p class="slide-sub">หากนำข้อมูลดิบไปคำนวณทันที จะเกิดตัวเลขเพี้ยนจากราคา ×100 (25 แถว), ปี พ.ศ. ปน ค.ศ., ส่วนลดทศนิยม, บิลซ้ำ และ qty=999/1000</p>
         </div>
         <div class="slide-body">
           <div class="grid-2">
@@ -253,9 +253,9 @@
                 <tbody>
                   <tr><td><code>branches.csv</code></td><td class="num">5</td><td class="num">5</td><td class="num">100.0%</td></tr>
                   <tr><td><code>products.csv</code></td><td class="num">62</td><td class="num">60</td><td class="num">96.8%</td></tr>
-                  <tr><td><code>customers.csv</code></td><td class="num">1,520</td><td class="num">1,519</td><td class="num">99.9%</td></tr>
-                  <tr><td><code>orders.csv</code></td><td class="num">6,989</td><td class="num">6,842</td><td class="num">97.9%</td></tr>
-                  <tr><td><code>order_items.csv</code></td><td class="num">21,052</td><td class="num">20,752</td><td class="num">98.6%</td></tr>
+                  <tr><td><code>customers.csv</code></td><td class="num">1,520</td><td class="num">1,500</td><td class="num">98.7%</td></tr>
+                  <tr><td><code>orders.csv</code></td><td class="num">6,989</td><td class="num">6,894</td><td class="num">98.6%</td></tr>
+                  <tr><td><code>order_items.csv</code></td><td class="num">21,052</td><td class="num">20,885</td><td class="num">99.2%</td></tr>
                 </tbody>
               </table>
             </div>
@@ -279,32 +279,32 @@
             <div class="box">
               <h3>1. Completeness</h3>
               <ul>
-                <li>คงบิล Walk-in (<code>2,345</code> บิล) ไม่ลบทิ้ง</li>
-                <li>เติมราคาว่าง <code>415</code> รายการ จาก <code>list_price</code></li>
+                <li>คงบิล Walk-in (<code>2,349</code> บิล) ไม่ลบทิ้ง</li>
+                <li>เติมราคาว่าง <code>416</code> รายการ จาก <code>list_price</code></li>
                 <li>เติมต้นทุน <code>2</code> สินค้า ด้วยมัธยฐานหมวด</li>
               </ul>
             </div>
             <div class="box">
               <h3>2. Accuracy</h3>
               <ul>
-                <li>แปลงปี พ.ศ. <code>1,333</code> จุดเป็น ค.ศ.</li>
-                <li>แก้ส่วนลดทศนิยม <code>0.05–0.2</code> เป็น % (<code>98</code> บิล)</li>
-                <li>แยก Outlier <code>qty=999</code> (<code>6,993</code> ชิ้น)</li>
+                <li>แก้ราคาคีย์ผิด ×100 (<code>25</code> รายการ)</li>
+                <li>แปลงปี พ.ศ. <code>1,336</code> จุด &amp; ส่วนลด (<code>99</code>)</li>
+                <li>แยก <code>qty≥900</code> (<code>10</code>) · คงคืนสินค้า <code>30</code></li>
               </ul>
             </div>
             <div class="box">
               <h3>3. Consistency</h3>
               <ul>
-                <li>ลบซ้ำเป๊ะ <code>60</code> บิล &amp; แยกบิลขัดแย้ง <code>16</code> แถว</li>
-                <li>รวมช่องทางขาย (<code>2,164</code> บิล) &amp; หมวดสินค้า</li>
-                <li>แยกสาขาผี <code>B06</code> (<code>12</code>) &amp; Orphan FK</li>
+                <li>ลบซ้ำ <code>60</code> บิล + <code>40</code> items &amp; รวมเบอร์ <code>20</code> คู่</li>
+                <li>แยกขัดแย้ง <code>8</code> บิล &amp; ปรับช่องทางขาย</li>
+                <li>แยกสาขาผี <code>B06</code> (<code>12</code>) &amp; Orphan สินค้า <code>35</code></li>
               </ul>
             </div>
             <div class="box">
               <h3>4. Timeliness</h3>
               <ul>
-                <li>ตัดบิลเกิน Cutoff ปี 2024 ออก <code>18</code> บิล</li>
-                <li>แยกสมาชิกสมัครปี 2025 ออก <code>1</code> ราย</li>
+                <li>ตัดบิลเกิน Cutoff ปี 2024 ออก <code>15</code> บิล</li>
+                <li>คงบิลที่มีรายการซื้อจริง <code>6,893</code> บิล</li>
                 <li>ใช้เวลาตัดข้อมูลเดียวกับแดชบอร์ด</li>
               </ul>
             </div>
@@ -318,18 +318,18 @@
       </section>
 
       <!-- SLIDE 4: EXECUTIVE OVERVIEW -->
-      <section class="slide" data-notes="ภาพรวมทั้งปี 2024 NR Mart ทำยอดขายสุทธิ 2,030,409.65 บาท กำไรขั้นต้น 659,077.70 บาท คิดเป็น Margin 32.46% จาก 6,842 บิลครับ (2:45–3:45)">
+      <section class="slide" data-notes="ภาพรวมทั้งปี 2024 NR Mart ทำยอดขายสุทธิ 1,851,863.10 บาท กำไรขั้นต้น 473,152.65 บาท คิดเป็น Margin 25.55% จาก 6,893 บิล และ 43,885 ชิ้นครับ (2:45–3:45)">
         <div>
           <div class="slide-top"><span class="tag green">3. ข้อค้นพบ · ภาพรวมธุรกิจปี 2024</span></div>
-          <h2 class="slide-h1">ปี 2024 ทำยอดขายสุทธิ ฿2.03M กำไรขั้นต้น ฿659K (Margin 32.46%)</h2>
-          <p class="slide-sub">ข้อมูลสะอาดทั้งหมด 6,842 คำสั่งซื้อ · 20,752 รายการสินค้า · 43,267 ชิ้น</p>
+          <h2 class="slide-h1">ปี 2024 ทำยอดขายสุทธิ ฿1.85M กำไรขั้นต้น ฿473K (Margin 25.55%)</h2>
+          <p class="slide-sub">ข้อมูลสะอาดทั้งหมด 6,893 คำสั่งซื้อ · 20,885 รายการสินค้า · 43,885 ชิ้น (รวมคืนสินค้า -฿2,609.70)</p>
         </div>
         <div class="slide-body">
           <div class="grid-4">
-            <div class="kpi"><small>ยอดขายสุทธิ (Net Sales)</small><strong style="font-size:1.35rem">฿2,030,409.65</strong><span>จาก 6,842 คำสั่งซื้อ</span></div>
-            <div class="kpi green"><small>กำไรขั้นต้น (Gross Profit)</small><strong style="font-size:1.35rem">฿659,077.70</strong><span>Gross Margin 32.46%</span></div>
-            <div class="kpi"><small>ยอดเฉลี่ยต่อบิล (AOV)</small><strong style="font-size:1.35rem">฿296.76</strong><span>เฉลี่ย 6.32 ชิ้น / บิล</span></div>
-            <div class="kpi green"><small>ยอดซื้อจากสมาชิก</small><strong style="font-size:1.35rem">฿1,318,756.40</strong><span>1,344 คน (64.9% ของยอดขาย)</span></div>
+            <div class="kpi"><small>ยอดขายสุทธิ (Net Sales)</small><strong style="font-size:1.35rem">฿1,851,863.10</strong><span>จาก 6,893 คำสั่งซื้อ</span></div>
+            <div class="kpi green"><small>กำไรขั้นต้น (Gross Profit)</small><strong style="font-size:1.35rem">฿473,152.65</strong><span>Gross Margin 25.55%</span></div>
+            <div class="kpi"><small>ยอดเฉลี่ยต่อบิล (AOV)</small><strong style="font-size:1.35rem">฿268.66</strong><span>เฉลี่ย 6.37 ชิ้น / บิล</span></div>
+            <div class="kpi green"><small>ยอดซื้อจากสมาชิก</small><strong style="font-size:1.35rem">฿1,240,409.95</strong><span>1,345 คน (67.0% ของยอดขาย)</span></div>
           </div>
           <div id="s-chart-overview" class="chart"></div>
         </div>
@@ -340,10 +340,10 @@
       </section>
 
       <!-- SLIDE 5: Q1 BRANCHES -->
-      <section class="slide" data-notes="ตอบคำถามข้อ 1: นครราชสีมาทำยอดขายและกำไรสูงสุด (542,423 บาท, Margin 39.35%) ส่วนนางรองมีประสิทธิภาพต่อพื้นที่สูงสุด (2,349 บาท/ตร.ม.) ขณะที่ประโคนชัย Margin ต่ำสุดเพียง 20.02% ต้องเร่งปรับปรุงครับ (3:45–4:50)">
+      <section class="slide" data-notes="ตอบคำถามข้อ 1: เมืองบุรีรัมย์มียอดขายสูงสุด (457,077 บาท) และเมืองนครราชสีมามีกำไรสูงสุด (121,717 บาท, Margin 26.82%) ส่วนนางรองมีประสิทธิภาพต่อพื้นที่สูงสุด (2,230 บาท/ตร.ม.) ขณะที่ประโคนชัย Margin ต่ำสุดเพียง 18.08% เพราะลดราคาเฉลี่ยถึง 12.34% ครับ (3:45–4:50)">
         <div>
           <div class="slide-top"><span class="tag green">3. ข้อค้นพบ · คำถามผู้บริหาร Q1</span></div>
-          <h2 class="slide-h1">นครราชสีมาทำกำไรสูงสุด (39.35%) ขณะที่ประโคนชัย Margin ต่ำสุด (20.02%)</h2>
+          <h2 class="slide-h1">บุรีรัมย์–โคราชนำยอดขาย/กำไร ส่วนประโคนชัย Margin ต่ำสุด (18.08%)</h2>
           <p class="slide-sub">เปรียบเทียบยอดขายสุทธิ กำไรขั้นต้น อัตรากำไร (%) และยอดขายต่อตารางเมตรทั้ง 5 สาขา</p>
         </div>
         <div class="slide-body">
@@ -354,14 +354,14 @@
               <table>
                 <thead><tr><th>สาขา</th><th class="num">ยอดขาย (฿)</th><th class="num">กำไร (฿)</th><th class="num">Margin</th><th class="num">฿/ตร.ม.</th></tr></thead>
                 <tbody>
-                  <tr><td><strong>B04 นครราชสีมา</strong></td><td class="num">542,423</td><td class="num">213,463</td><td class="num">39.4%</td><td class="num">1,695</td></tr>
-                  <tr><td><strong>B02 เมืองบุรีรัมย์</strong></td><td class="num">502,291</td><td class="num">167,559</td><td class="num">33.4%</td><td class="num">2,009</td></tr>
-                  <tr><td><strong>B01 นางรอง</strong></td><td class="num">422,772</td><td class="num">130,183</td><td class="num">30.8%</td><td class="num"><strong>2,349</strong></td></tr>
-                  <tr><td><strong>B05 เมืองสุรินทร์</strong></td><td class="num">310,457</td><td class="num">97,329</td><td class="num">31.4%</td><td class="num">2,070</td></tr>
-                  <tr><td style="color:#e11d48"><strong>B03 ประโคนชัย</strong></td><td class="num">252,467</td><td class="num">50,545</td><td class="num" style="color:#e11d48"><strong>20.0%</strong></td><td class="num">2,104</td></tr>
+                  <tr><td><strong>B02 เมืองบุรีรัมย์</strong></td><td class="num">457,077</td><td class="num">121,682</td><td class="num">26.6%</td><td class="num">1,828</td></tr>
+                  <tr><td><strong>B04 นครราชสีมา</strong></td><td class="num">453,862</td><td class="num"><strong>121,717</strong></td><td class="num"><strong>26.8%</strong></td><td class="num">1,418</td></tr>
+                  <tr><td><strong>B01 นางรอง</strong></td><td class="num">401,458</td><td class="num">107,192</td><td class="num">26.7%</td><td class="num"><strong>2,230</strong></td></tr>
+                  <tr><td><strong>B05 เมืองสุรินทร์</strong></td><td class="num">291,584</td><td class="num">77,742</td><td class="num">26.7%</td><td class="num">1,944</td></tr>
+                  <tr><td style="color:#e11d48"><strong>B03 ประโคนชัย</strong></td><td class="num">247,883</td><td class="num">44,820</td><td class="num" style="color:#e11d48"><strong>18.1%</strong></td><td class="num">2,066</td></tr>
                 </tbody>
               </table>
-              <div class="callout" style="margin-top:auto"><strong>ประเด็นสำคัญ:</strong> B03 ประโคนชัยขายดีต่อพื้นที่ (฿2,104/ตร.ม.) แต่ Margin ต่ำมาก — ต้องตรวจสัดส่วนสินค้ากำไรต่ำและการให้ส่วนลด</div>
+              <div class="callout" style="margin-top:auto"><strong>สาเหตุ B03 ต่ำ:</strong> สาขาประโคนชัยให้ส่วนลดเฉลี่ยสูงถึง <strong>12.34%</strong> (เทียบกับสาขาอื่น 1.8%–2.0%) ทำให้ Margin ดิ่งเหลือ 18.08%</div>
             </div>
           </div>
         </div>
@@ -372,11 +372,11 @@
       </section>
 
       <!-- SLIDE 6: Q2 SEASONALITY -->
-      <section class="slide" data-notes="ตอบคำถามข้อ 2: ยอดขายพีกสุดในเดือนธันวาคม (237,830 บาท, 794 บิล) และช่วงเทศกาลเมษายน-กรกฎาคม ส่วนรายชั่วโมง วันหยุดเสาร์-อาทิตย์มียอดบิลเฉลี่ยต่อวันสูงกว่าวันธรรมดาชัดเจนครับ (4:50–5:55)">
+      <section class="slide" data-notes="ตอบคำถามข้อ 2: ยอดขายพีกสุดในเดือนธันวาคม (223,020 บาท, สูงกว่าค่าเฉลี่ย ม.ค.–พ.ย. +51.1%) และเดือนเมษายนเครื่องดื่มพุ่งเป็น 16.01% ส่วนวันหยุดเสาร์-อาทิตย์มียอดบิลสูงกว่าวันธรรมดา +20.64% ครับ (4:50–5:55)">
         <div>
           <div class="slide-top"><span class="tag green">3. ข้อค้นพบ · คำถามผู้บริหาร Q2</span></div>
-          <h2 class="slide-h1">ยอดขายพีกเดือนธันวาคม (฿237.8K) และวันหยุดหนาแน่นกว่าวันธรรมดา</h2>
-          <p class="slide-sub">เดือนต่ำสุดคือมิถุนายน (฿139.0K) ต่างจากเดือนพีกถึง +71.1%</p>
+          <h2 class="slide-h1">ยอดขายพีกเดือนธันวาคม (฿223.0K, +51.1%) และวันหยุดสูงกว่าวันธรรมดา +20.6%</h2>
+          <p class="slide-sub">เดือนต่ำสุดคือมิถุนายน (฿133.4K) · เมษายนหมวดเครื่องดื่มพุ่งแตะ 16.01% (เทียบกับเดือนอื่น 8.55%)</p>
         </div>
         <div class="slide-body">
           <div class="grid-2">
@@ -391,11 +391,11 @@
       </section>
 
       <!-- SLIDE 7: Q3 DISCOUNTS -->
-      <section class="slide" data-notes="ตอบคำถามข้อ 3: นโยบายส่วนลด 1-5% คุ้มค่าที่สุด ให้ AOV สูงสุดถึง 323.10 บาท และ Margin สูงถึง 41.34% แต่เมื่อลดเกิน 10% ทั้ง AOV และ Margin ร่วงลงเหลือเพียง 10.21% ที่ส่วนลด 16-20% ครับ (5:55–7:00)">
+      <section class="slide" data-notes="ตอบคำถามข้อ 3: นโยบายส่วนลดไม่คุ้มค่าครับ ยิ่งลดมาก Margin ยิ่งดิ่งจาก 27.04% ที่ส่วนลด 0% เหลือเพียง 8.70% ที่ส่วนลด 20% และ AOV ก็ลดลงจาก 283.37 บาทเหลือ 219.64 บาท (r = -0.64) ครับ (5:55–7:00)">
         <div>
           <div class="slide-top"><span class="tag rose">3. ข้อค้นพบ · คำถามผู้บริหาร Q3</span></div>
-          <h2 class="slide-h1">ส่วนลด 1–5% คุ้มค่าที่สุด (Margin 41.34%) แต่ลดเกิน 10% กัดกร่อนกำไร</h2>
-          <p class="slide-sub">เปรียบเทียบยอดเฉลี่ยต่อบิล (AOV) และ Gross Margin (%) ใน 5 ระดับส่วนลด</p>
+          <h2 class="slide-h1">นโยบายส่วนลดไม่คุ้มค่า: ยิ่งลดมาก Margin ยิ่งดิ่ง (27.0% → 8.7%) และ AOV ลดลง</h2>
+          <p class="slide-sub">เปรียบเทียบยอดเฉลี่ยต่อบิล (AOV) และ Gross Margin (%) ใน 5 ระดับส่วนลด (r = -0.64)</p>
         </div>
         <div class="slide-body">
           <div class="grid-2">
@@ -405,14 +405,14 @@
               <table>
                 <thead><tr><th>ระดับส่วนลด</th><th class="num">จำนวนบิล</th><th class="num">AOV (฿)</th><th class="num">Margin %</th></tr></thead>
                 <tbody>
-                  <tr><td>0% (ไม่ลด)</td><td class="num">4,388</td><td class="num">305.63</td><td class="num">33.19%</td></tr>
-                  <tr style="background:rgba(5,150,105,0.08)"><td><strong>1–5% (คุ้มที่สุด)</strong></td><td class="num">1,019</td><td class="num"><strong>323.10</strong></td><td class="num"><strong>41.34%</strong></td></tr>
-                  <tr><td>6–10%</td><td class="num">843</td><td class="num">269.63</td><td class="num">26.54%</td></tr>
-                  <tr><td>11–15%</td><td class="num">335</td><td class="num">226.99</td><td class="num">15.47%</td></tr>
-                  <tr style="background:rgba(225,29,72,0.08)"><td><strong>16–20% (ขาดทุนกำไร)</strong></td><td class="num">257</td><td class="num">220.62</td><td class="num"><strong>10.21%</strong></td></tr>
+                  <tr style="background:rgba(5,150,105,0.08)"><td><strong>0% (ไม่ลด · ดีสุด)</strong></td><td class="num">4,419</td><td class="num"><strong>283.37</strong></td><td class="num"><strong>27.04%</strong></td></tr>
+                  <tr><td>5%</td><td class="num">1,026</td><td class="num">250.72</td><td class="num">23.25%</td></tr>
+                  <tr><td>10%</td><td class="num">851</td><td class="num">246.04</td><td class="num">18.72%</td></tr>
+                  <tr><td>15%</td><td class="num">338</td><td class="num">225.21</td><td class="num">14.04%</td></tr>
+                  <tr style="background:rgba(225,29,72,0.08)"><td><strong>20% (ขาดทุนกำไร)</strong></td><td class="num">259</td><td class="num">219.64</td><td class="num"><strong>8.70%</strong></td></tr>
                 </tbody>
               </table>
-              <div class="callout" style="margin-top:auto"><strong>ข้อสรุป:</strong> ส่วนลด 16–20% ไม่ช่วยเพิ่มยอดต่อบิล แต่ทำให้ Margin ลดจาก 33.2% เหลือ 10.2%</div>
+              <div class="callout" style="margin-top:auto"><strong>ข้อสรุป:</strong> การให้ส่วนลด 15–20% ไม่ช่วยกระตุ้นยอดต่อบิล แต่ทำให้ Margin ลดลงเกือบ 3 เท่า</div>
             </div>
           </div>
         </div>
@@ -423,10 +423,10 @@
       </section>
 
       <!-- SLIDE 8: Q4 CHANNELS -->
-      <section class="slide" data-notes="ตอบคำถามข้อ 4: ช่องทางหน้าร้านยังเป็นแกนหลัก 74.2% ของยอดขาย ขณะที่ LINE 13.7% และ Online 9.5% เติบโตเสริมตลอดปี ส่วน Unknown 2.6% เกิดจาก POS เก่าไม่บันทึกช่องทางครับ (7:00–7:55)">
+      <section class="slide" data-notes="ตอบคำถามข้อ 4: ช่องทางหน้าร้านยังเป็นแกนหลัก 73.3% แต่ไฮไลต์สำคัญคือช่องทาง LINE ที่เติบโตก้าวกระโดดจาก 4.52% ในเดือนมกราคม เป็น 25.13% ในเดือนธันวาคมครับ (7:00–7:55)">
         <div>
           <div class="slide-top"><span class="tag green">3. ข้อค้นพบ · คำถามผู้บริหาร Q4</span></div>
-          <h2 class="slide-h1">หน้าร้านครองสัดส่วน 74.2% ขณะที่ LINE (13.7%) และ Online (9.5%) เป็นโอกาสโต</h2>
+          <h2 class="slide-h1">หน้าร้านครอง 73.3% ขณะที่ LINE พุ่งจาก 4.5% (ม.ค.) สู่ 25.1% (ธ.ค.)</h2>
           <p class="slide-sub">แนวโน้มยอดขายรายเดือนแยกตาม 4 ช่องทางตลอดปี 2024</p>
         </div>
         <div class="slide-body">
@@ -437,13 +437,13 @@
               <table>
                 <thead><tr><th>ช่องทาง</th><th class="num">จำนวนบิล</th><th class="num">สัดส่วนบิล</th><th class="num">ยอดขาย (฿)</th><th class="num">สัดส่วนยอด</th></tr></thead>
                 <tbody>
-                  <tr><td><strong>หน้าร้าน</strong></td><td class="num">4,971</td><td class="num">72.7%</td><td class="num">1,505,798</td><td class="num">74.2%</td></tr>
-                  <tr><td><strong>LINE</strong></td><td class="num">1,013</td><td class="num">14.8%</td><td class="num">278,843</td><td class="num">13.7%</td></tr>
-                  <tr><td><strong>Online</strong></td><td class="num">655</td><td class="num">9.6%</td><td class="num">192,773</td><td class="num">9.5%</td></tr>
-                  <tr><td>Unknown</td><td class="num">203</td><td class="num">3.0%</td><td class="num">52,996</td><td class="num">2.6%</td></tr>
+                  <tr><td><strong>หน้าร้าน</strong></td><td class="num">5,010</td><td class="num">72.7%</td><td class="num">1,356,937</td><td class="num">73.3%</td></tr>
+                  <tr><td><strong>LINE</strong></td><td class="num">1,019</td><td class="num">14.8%</td><td class="num">267,903</td><td class="num">14.5%</td></tr>
+                  <tr><td><strong>Online</strong></td><td class="num">658</td><td class="num">9.5%</td><td class="num">173,366</td><td class="num">9.4%</td></tr>
+                  <tr><td>ไม่ระบุ</td><td class="num">206</td><td class="num">3.0%</td><td class="num">53,657</td><td class="num">2.9%</td></tr>
                 </tbody>
               </table>
-              <div class="callout green" style="margin-top:auto"><strong>โอกาสปี 2568:</strong> เชื่อมระบบสั่งซื้อ LINE OA กับหน้าร้าน (Click &amp; Collect) เพื่อเพิ่มความถี่การซื้อ</div>
+              <div class="callout green" style="margin-top:auto"><strong>โอกาสปี 2568:</strong> LINE OA เติบโตกว่า 5 เท่าตลอดปี — ควรต่อยอดระบบสั่งซื้ออัตโนมัติ (Click &amp; Collect)</div>
             </div>
           </div>
         </div>
@@ -454,11 +454,11 @@
       </section>
 
       <!-- SLIDE 9: Q5 CUSTOMERS & RFM -->
-      <section class="slide" data-notes="ตอบคำถามข้อ 5: สมาชิก 1,344 รายสร้างยอดซื้อ 1.32 ล้านบาท หรือ 64.9% ของยอดขายทั้งหมด กลุ่มที่ควรลงทุนคือ Champions และ Loyal High-Value พร้อมชวน Walk-in 34.3% สมัครสมาชิกครับ (7:55–8:50)">
+      <section class="slide" data-notes="ตอบคำถามข้อ 5: สมาชิก 1,345 รายสร้างยอดซื้อ 1.24 ล้านบาท (67.0%) โดยสมาชิก Gold มี AOV สูงสุดถึง 370.90 บาท ส่วนบิล Walk-in 2,349 บิล (34.1%) เป็นโอกาสชวนสมัครสมาชิกครับ (7:55–8:50)">
         <div>
           <div class="slide-top"><span class="tag green">3. ข้อค้นพบ · คำถามผู้บริหาร Q5</span></div>
-          <h2 class="slide-h1">สมาชิก 1,344 รายสร้างยอดซื้อ ฿1.32M — โฟกัส Champions &amp; ดึงกลับ At Risk</h2>
-          <p class="slide-sub">แบ่งกลุ่มลูกค้าด้วย RFM (Recency, Frequency, Monetary) และโอกาสจากบิล Walk-in 2,345 บิล</p>
+          <h2 class="slide-h1">สมาชิก 1,345 รายสร้างยอดซื้อ ฿1.24M — Gold AOV สูงสุด (฿370.90)</h2>
+          <p class="slide-sub">แบ่งกลุ่มลูกค้าด้วย RFM (Recency, Frequency, Monetary) และโอกาสจากบิล Walk-in 2,349 บิล</p>
         </div>
         <div class="slide-body">
           <div class="grid-2">
@@ -469,12 +469,12 @@
                 <thead><tr><th>กลุ่มลูกค้า (RFM)</th><th class="num">คน</th><th class="num">ยอดซื้อ (฿)</th><th class="num">เฉลี่ย/คน</th></tr></thead>
                 <tbody></tbody>
               </table>
-              <div class="callout green" style="margin-top:auto"><strong>โอกาสเพิ่มเติม:</strong> บิล Walk-in มีถึง <strong>2,345 บิล (34.3%)</strong> — ตั้งเป้าชวนสมัครสมาชิกหน้าเคาน์เตอร์อย่างน้อย 20%</div>
+              <div class="callout green" style="margin-top:auto"><strong>โอกาสเพิ่มเติม:</strong> บิล Walk-in มีถึง <strong>2,349 บิล (34.1%)</strong> และสมาชิก Gold ซื้อต่อบิลสูงถึง <strong>฿370.90</strong></div>
             </div>
           </div>
         </div>
         <div class="slide-foot">
-          <span>RFM คำนวณจากสมาชิกที่มีคำสั่งซื้อในปี 2024 (1,344 จาก 1,519 ราย)</span>
+          <span>RFM คำนวณจากสมาชิกที่มีคำสั่งซื้อในปี 2024 (1,345 จาก 1,500 รายหลังรวมเบอร์ซ้ำ)</span>
           <span>ข้อมูลตัดถึง: 2024-12-31 23:59 · หน้า 9 / 10</span>
         </div>
       </section>
