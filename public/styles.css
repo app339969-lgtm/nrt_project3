@@ -444,15 +444,9 @@ html, body {
   0%, 60% { transform: translateX(-100%); }
   100% { transform: translateX(120%); }
 }
-.hero-wave {
-  position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 64px;
-  pointer-events: none; opacity: 0.22;
-}
-.hero-wave .wave-1 { fill: #ffffff; animation: waveDrift 9s ease-in-out infinite alternate; }
-.hero-wave .wave-2 { fill: #a7f3d0; animation: waveDrift 12s ease-in-out infinite alternate-reverse; }
-@keyframes waveDrift {
-  0% { transform: translateX(0) scaleY(1); }
-  100% { transform: translateX(-18px) scaleY(1.12); }
+.hero-bg-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 1;
 }
 .hero-banner-left { position: relative; z-index: 2; }
 .hero-tag {

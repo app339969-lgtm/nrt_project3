@@ -1081,9 +1081,107 @@
     });
   }
 
+  function initHeroCanvas() {
+    const canvas = $('hero-bg-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let w = 0, h = 0, dpr = 1, t = 0;
+
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = Math.max(300, rect.width);
+      h = Math.max(110, rect.height);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawFrame() {
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle horizontal grid lines
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 3; i++) {
+        const gy = (h / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(w, gy);
+        ctx.stroke();
+      }
+
+      // Oscillating translucent bars across the bottom
+      const bars = 32;
+      const bw = w / bars;
+      for (let i = 0; i < bars; i++) {
+        const wave = Math.sin(t * 1.4 + i * 0.42) * 0.5 + Math.cos(t * 0.9 - i * 0.25) * 0.5;
+        const bh = Math.max(10, (0.24 + 0.18 * wave) * h);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.fillRect(i * bw + bw * 0.22, h - bh, bw * 0.56, bh);
+      }
+
+      // Two continuously flowing trend lines + area fills
+      const drawTrend = (amp, freq, speed, baseY, stroke, fillTop, showNodes) => {
+        const pts = [];
+        const step = 18;
+        for (let x = 0; x <= w + step; x += step) {
+          const y = baseY - (Math.sin(x * freq - t * speed) * amp + Math.cos(x * freq * 0.55 + t * speed * 0.7) * (amp * 0.45));
+          pts.push([x, y]);
+        }
+        ctx.beginPath();
+        pts.forEach(([x, y], idx) => (idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 2.2;
+        ctx.shadowColor = stroke;
+        ctx.shadowBlur = 10;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Area gradient under line
+        const grad = ctx.createLinearGradient(0, baseY - amp * 1.5, 0, h);
+        grad.addColorStop(0, fillTop);
+        grad.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.lineTo(w + step, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        if (showNodes) {
+          for (let i = 3; i < pts.length; i += 6) {
+            const [nx, ny] = pts[i];
+            const pulse = 2.5 + Math.sin(t * 3 + i) * 1.1;
+            ctx.beginPath();
+            ctx.arc(nx, ny, pulse, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+          }
+        }
+      };
+
+      drawTrend(h * 0.16, 0.0085, 1.35, h * 0.58, 'rgba(110, 231, 183, 0.55)', 'rgba(110, 231, 183, 0.16)', false);
+      drawTrend(h * 0.19, 0.0065, 1.85, h * 0.52, 'rgba(165, 243, 252, 0.78)', 'rgba(165, 243, 252, 0.22)', true);
+
+      if (!reduced) {
+        t += 0.018;
+        requestAnimationFrame(drawFrame);
+      }
+    }
+
+    resize();
+    window.addEventListener('resize', resize);
+    if (window.ResizeObserver) {
+      new ResizeObserver(resize).observe(canvas.parentElement);
+    }
+    drawFrame();
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     refreshIcons();
     initEvents();
     initAuth();
+    initHeroCanvas();
   });
 })();
