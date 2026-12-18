@@ -91,15 +91,17 @@
     .slide {
       display: none;
       flex: 1;
-      padding: 36px 46px 28px;
+      padding: clamp(18px, 3vw, 34px) clamp(22px, 3.5vw, 44px) clamp(14px, 2vw, 24px);
       flex-direction: column;
       justify-content: space-between;
       height: 100%;
+      min-height: 0;
     }
     .slide.active { display: flex; animation: slideIn 0.22s ease; }
+    body.force-show-slides .slide { display: flex !important; }
     @keyframes slideIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-    .slide-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .slide-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
     .tag {
       display: inline-flex; align-items: center; gap: 6px;
       padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
@@ -107,10 +109,10 @@
     }
     .tag.green { background: var(--emerald-soft); color: var(--emerald); }
     .tag.rose { background: var(--rose-soft); color: var(--rose); }
-    .slide-h1 { margin: 0 0 6px; font-size: 1.65rem; font-weight: 700; line-height: 1.25; color: var(--text); }
-    .slide-sub { margin: 0 0 16px; font-size: 0.95rem; color: var(--muted); }
+    .slide-h1 { margin: 0 0 4px; font-size: clamp(1.2rem, 2vw, 1.62rem); font-weight: 700; line-height: 1.25; color: var(--text); }
+    .slide-sub { margin: 0 0 10px; font-size: clamp(0.82rem, 1.1vw, 0.94rem); color: var(--muted); }
 
-    .slide-body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+    .slide-body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; overflow-y: auto; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; height: 100%; align-items: stretch; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
@@ -130,7 +132,7 @@
     .kpi strong { display: block; font-size: 1.55rem; font-family: var(--font-mono); margin-top: 4px; color: var(--text); }
     .kpi span { font-size: 0.76rem; color: var(--muted); }
 
-    .chart { width: 100%; flex: 1; min-height: 240px; }
+    .chart { width: 100%; flex: 1; min-height: 190px; }
     .callout {
       background: var(--primary-soft); border-left: 4px solid var(--primary);
       padding: 10px 14px; border-radius: 10px; font-size: 0.88rem; color: var(--text);
@@ -189,10 +191,17 @@
 
     @media print {
       @page { size: 16in 9in; margin: 0; }
-      html, body { background: #fff; overflow: visible; height: auto; }
+      html, body, [data-theme="dark"] {
+        --bg: #ffffff; --slide-bg: #ffffff; --surface: #f8fafc; --border: #e2e8f0;
+        --text: #0f172a; --muted: #475569; --subtle: #64748b;
+        --primary: #4f46e5; --primary-soft: rgba(79, 70, 229, 0.10);
+        --emerald: #059669; --emerald-soft: rgba(5, 150, 105, 0.12);
+        --rose: #e11d48; --rose-soft: rgba(225, 29, 72, 0.10);
+        background: #fff !important; color: #0f172a !important; overflow: visible; height: auto;
+      }
       .controls, .notes-panel { display: none !important; }
       .deck-viewport { padding: 0; display: block; height: auto; }
-      .slide-stage { width: 100%; max-height: none; box-shadow: none; border-radius: 0; aspect-ratio: auto; }
+      .slide-stage { width: 100%; max-height: none; box-shadow: none; border-radius: 0; border: none !important; aspect-ratio: auto; }
       .slide { display: flex !important; height: 100vh; page-break-after: always; }
     }
   </style>
@@ -228,10 +237,10 @@
       </section>
 
       <!-- SLIDE 2: PROBLEM & GOAL -->
-      <section class="slide" data-notes="โจทย์หลักคือผู้บริหารต้องการวางแผนงบปี 2568 แต่ข้อมูลดิบมาจาก POS เก่า 3 ระบบที่รวมกันโดยไม่ตรวจสอบ เราพบปัญหาถึง 390 แถวที่ต้องคัดแยก และอีกหลายพันจุดที่ต้องปรับมาตรฐานก่อนวิเคราะห์ครับ (0:45–1:45)">
+      <section class="slide" data-notes="โจทย์หลักคือผู้บริหารต้องการวางแผนงบปี 2568 แต่ข้อมูลดิบมาจาก POS เก่า 3 ระบบที่รวมกันโดยไม่ตรวจสอบ เราพบข้อมูลผิดปกติที่ต้องคัดแยก 184 แถว ลบซ้ำ 100 แถว และแก้ไขรูปแบบอีกหลายพันจุดก่อนวิเคราะห์ครับ (0:45–1:45)">
         <div>
           <div class="slide-top"><span class="tag">1. ปัญหา &amp; เป้าหมาย</span></div>
-          <h2 class="slide-h1">ข้อมูล POS เก่า 3 ระบบมีจุดเสี่ยง 162 แถวที่ต้องคัดแยกก่อนตัดสินใจ</h2>
+          <h2 class="slide-h1">ข้อมูล POS เก่า 3 ระบบมีจุดเสี่ยง 184 แถวที่ต้องคัดแยกก่อนตัดสินใจ</h2>
           <p class="slide-sub">หากนำข้อมูลดิบไปคำนวณทันที จะเกิดตัวเลขเพี้ยนจากราคา ×100 (25 แถว), ปี พ.ศ. ปน ค.ศ., ส่วนลดทศนิยม, บิลซ้ำ และ qty=999/1000</p>
         </div>
         <div class="slide-body">
@@ -417,7 +426,7 @@
           </div>
         </div>
         <div class="slide-foot">
-          <span>หมายเหตุ: แก้ไขส่วนลดทศนิยม (0.05–0.20) จำนวน 98 บิลให้ถูกต้องแล้วก่อนคำนวณ</span>
+          <span>หมายเหตุ: แก้ไขส่วนลดทศนิยม (0.05–0.20) จำนวน 99 บิลให้ถูกต้องแล้วก่อนคำนวณ</span>
           <span>ข้อมูลตัดถึง: 2024-12-31 23:59 · หน้า 7 / 10</span>
         </div>
       </section>
@@ -448,7 +457,7 @@
           </div>
         </div>
         <div class="slide-foot">
-          <span>ข้อจำกัด: 203 บิล (2.6%) ไม่ระบุช่องทางในระบบ POS เก่า</span>
+          <span>ข้อจำกัด: 206 บิล (3.0% ของบิล / 2.9% ของยอดขาย) ไม่ระบุช่องทางในระบบ POS เก่า</span>
           <span>ข้อมูลตัดถึง: 2024-12-31 23:59 · หน้า 8 / 10</span>
         </div>
       </section>
@@ -491,15 +500,15 @@
             <table>
               <thead><tr><th>ข้อค้นพบ</th><th>มาตรการแนะนำ (Now What)</th><th>ผู้รับผิดชอบ</th><th>กรอบเวลา</th></tr></thead>
               <tbody>
-                <tr><td><strong>Q1:</strong> B03 ประโคนชัย Margin 20%</td><td>ปรับ Product Mix เพิ่มสินค้ากำไรสูงและตรวจราคาทุนเทียบสาขา B04</td><td>ผจก.สาขา &amp; จัดซื้อ</td><td>Q1 2568</td></tr>
-                <tr><td><strong>Q2:</strong> พีก ธ.ค. / เม.ย. / ก.ค.</td><td>สำรองสต็อกล่วงหน้า 1 เดือนและจัดตารางกะเสริมช่วง Peak วันหยุด</td><td>ฝ่ายคลัง &amp; สาขา</td><td>ตลอดปี 2568</td></tr>
-                <tr><td><strong>Q3:</strong> ส่วนลด &gt;10% กินกำไร</td><td>คุมเพดานส่วนลดมาตรฐานที่ 1–5% และตั้งยอดขั้นต่ำสำหรับโปรฯ ใหญ่</td><td>ฝ่ายการตลาด</td><td>Q1 2568</td></tr>
-                <tr><td><strong>Q4–Q5:</strong> LINE โต &amp; Walk-in 34%</td><td>ทำแคมเปญสมัครสมาชิกหน้าแคชเชียร์ + สั่งผ่าน LINE OA รับหน้าร้าน</td><td>ฝ่ายการตลาด &amp; CRM</td><td>Q2–Q3 2568</td></tr>
+                <tr><td><strong>Q1:</strong> B03 ประโคนชัย Margin 18.08%</td><td>ปรับ Product Mix และลดการให้ส่วนลดเฉลี่ย (12.34%) ให้เทียบเท่าสาขาอื่น (~2%)</td><td>ผจก.สาขา &amp; จัดซื้อ</td><td>Q1 2568</td></tr>
+                <tr><td><strong>Q2:</strong> พีก ธ.ค. (+51.1%) &amp; เม.ย.</td><td>สำรองสต็อกเครื่องดื่มก่อน เม.ย. / ธ.ค. และจัดกะเสริมวันหยุด (+20.6%)</td><td>ฝ่ายคลัง &amp; สาขา</td><td>ตลอดปี 2568</td></tr>
+                <tr><td><strong>Q3:</strong> ส่วนลดไม่คุ้ม (r = -0.64)</td><td>ลดการให้ส่วนลดพร่ำเพรื่อและกำหนดยอดซื้อขั้นต่ำแทนการลด 15–20%</td><td>ฝ่ายการตลาด</td><td>Q1 2568</td></tr>
+                <tr><td><strong>Q4–Q5:</strong> LINE พุ่ง 25% &amp; Walk-in 34.1%</td><td>ทำแคมเปญชวน Walk-in สมัครสมาชิกหน้าแคชเชียร์ + สั่งผ่าน LINE OA</td><td>ฝ่ายการตลาด &amp; CRM</td><td>Q2–Q3 2568</td></tr>
                 <tr><td><strong>Data Quality:</strong> POS 3 ระบบ</td><td>บังคับปี ค.ศ., ใช้ Master Data เดียวกัน และตั้ง Data Gate ก่อนนำเข้า</td><td>ฝ่ายไอที (IT)</td><td>Q1–Q2 2568</td></tr>
               </tbody>
             </table>
           </div>
-          <div class="callout green"><strong>สรุปผลที่คาดหวัง:</strong> รักษา Gross Margin รวมให้อยู่เหนือ 34% และเพิ่มฐานสมาชิกที่ใช้งานจริงในปีงบประมาณ 2568</div>
+          <div class="callout green"><strong>สรุปผลที่คาดหวัง:</strong> ยกระดับ Gross Margin รวมจาก 25.55% สู่ 28%+ และขยายฐานสมาชิกที่ใช้งานจริงในปีงบประมาณ 2568</div>
         </div>
         <div class="slide-foot">
           <span>ขอบคุณคณะกรรมการ · พร้อมสาธิตแดชบอร์ดจริงที่ nrtproject3.vercel.app</span>
@@ -546,28 +555,45 @@
         document.getElementById('progress-bar').style.width = `${((cur + 1) / slides.length) * 100}%`;
         document.getElementById('slide-counter').textContent = `${cur + 1} / ${slides.length}`;
         document.getElementById('notes-text').textContent = slides[cur].dataset.notes || '';
-        setTimeout(() => Object.values(charts).forEach((c) => c && c.resize()), 60);
+        requestAnimationFrame(() => {
+          if (DB) renderSlideCharts(cur);
+          Object.values(charts).forEach((c) => c && c.resize());
+        });
       }
 
       function initChart(id, option) {
         const el = document.getElementById(id);
-        if (!el || !window.echarts) return;
+        if (!el || !window.echarts || el.offsetWidth === 0 || el.offsetHeight === 0) return;
         const c = charts[id] || window.echarts.init(el);
         c.setOption(option, true);
+        c.resize();
         charts[id] = c;
       }
 
       async function boot() {
         try {
           const res = await fetch('/data/dashboard_data.json');
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
           DB = await res.json();
           renderCharts();
         } catch (e) {
           console.error('Failed to load dashboard_data.json', e);
+          document.querySelectorAll('.chart').forEach((el) => {
+            el.innerHTML = `<div style="padding:20px;text-align:center;color:#e11d48;font-size:0.88rem">ไม่สามารถโหลดข้อมูลกราฟได้ (${e.message})</div>`;
+          });
         }
       }
 
-      function renderCharts() {
+      function renderSlideCharts(slideIdx) {
+        if (!DB) return;
+        if (slideIdx === undefined || slideIdx === null) {
+          renderCharts();
+          return;
+        }
+        renderCharts(slideIdx);
+      }
+
+      function renderCharts(onlySlide) {
         const dark = document.documentElement.getAttribute('data-theme') === 'dark';
         const txtC = dark ? '#cbd5e1' : '#475569';
         const gridC = dark ? '#263148' : '#e2e8f0';
@@ -644,7 +670,7 @@
         const tData = tiers.map((t) => {
           const sub = DB.orders.filter((o) => o[7] >= t.lo && o[7] <= t.hi);
           const s = sub.reduce((a,o) => a+o[10], 0), p = sub.reduce((a,o) => a+o[11], 0);
-          return { l: t.l, aov: Math.round(s/sub.length), mg: Number((p/s*100).toFixed(1)) };
+          return { l: t.l, aov: sub.length ? Math.round(s/sub.length) : 0, mg: s ? Number((p/s*100).toFixed(1)) : 0 };
         });
         initChart('s-chart-disc', {
           tooltip: { trigger: 'axis' },
@@ -754,7 +780,22 @@
         if (!document.fullscreenElement) document.documentElement.requestFullscreen();
         else document.exitFullscreen();
       });
-      document.getElementById('btn-pdf').addEventListener('click', () => window.print());
+      document.getElementById('btn-pdf').addEventListener('click', () => {
+        const prevTheme = document.documentElement.getAttribute('data-theme') || 'light';
+        document.body.classList.add('force-show-slides');
+        if (prevTheme === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+        if (DB) renderCharts();
+        setTimeout(() => {
+          window.print();
+          document.body.classList.remove('force-show-slides');
+          if (prevTheme === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            if (DB) renderCharts();
+          }
+        }, 150);
+      });
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); show(cur + 1); }
