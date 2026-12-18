@@ -717,7 +717,9 @@
         { name: 'Gross Margin (%)', type: 'line', yAxisIndex: 1, smooth: true, data: discBuckets.map((b) => b.sales ? Number(((b.profit / b.sales) * 100).toFixed(1)) : 0), itemStyle: { color: th.dark ? '#fb7185' : '#e11d48' }, lineStyle: { width: 3, ...th.glow('#fb7185', 14) } }
       ]
     });
-    $('wsn-discount-impact').innerHTML = `<strong>What:</strong> ยิ่งให้ส่วนลดสูง Gross Margin % ยิ่งลดลงต่อเนื่องจาก <strong>27.0%</strong> (0%) เหลือเพียง <strong>8.7%</strong> (20%) และ AOV ไม่ได้เพิ่มขึ้น · <strong>So What:</strong> การลดราคาไม่ช่วยเพิ่มยอดต่อบิล แต่กัดกร่อนกำไร (r = -0.64) · <strong>Now What:</strong> ลดการใช้ส่วนลดพร่ำเพรื่อ โดยเฉพาะสาขา B03 (ส่วนลดเฉลี่ย 12.34%)`;
+    const m0 = discBuckets[0].sales ? ((discBuckets[0].profit / discBuckets[0].sales) * 100).toFixed(1) : '0.0';
+    const m20 = discBuckets[4].sales ? ((discBuckets[4].profit / discBuckets[4].sales) * 100).toFixed(1) : '0.0';
+    $('wsn-discount-impact').innerHTML = `<strong>What:</strong> ยิ่งให้ส่วนลดสูง Gross Margin % ยิ่งลดลงต่อเนื่องจาก <strong>${m0}%</strong> (0%) เหลือเพียง <strong>${m20}%</strong> (16–20%) และ AOV ไม่ได้เพิ่มขึ้น · <strong>So What:</strong> การลดราคาไม่ช่วยเพิ่มยอดต่อบิล แต่กัดกร่อนกำไร (r = -0.64) · <strong>Now What:</strong> ลดการใช้ส่วนลดพร่ำเพรื่อ โดยเฉพาะสาขา B03 (ส่วนลดเฉลี่ย 12.34%)`;
 
     // Top 10 Products Table with Rank, Progress Bar & Sort
     const enrichedP = prodAgg.map((p) => ({ ...p, margin: p.sales > 0 ? (p.profit / p.sales) * 100 : 0 }));
