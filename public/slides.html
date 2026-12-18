@@ -556,7 +556,7 @@
         document.getElementById('slide-counter').textContent = `${cur + 1} / ${slides.length}`;
         document.getElementById('notes-text').textContent = slides[cur].dataset.notes || '';
         requestAnimationFrame(() => {
-          if (DB) renderSlideCharts(cur);
+          renderSlideCharts(cur);
           Object.values(charts).forEach((c) => c && c.resize());
         });
       }
@@ -570,26 +570,26 @@
         charts[id] = c;
       }
 
+      const EMBEDDED_SUMMARY = {"mSales":[152911,153608,144161,168776,153376,133383,141364,133937,148661,152619,146046,223020],"mProf":[38912,39289,36479,43210,39500,33993,36210,34572,38001,38456,38383,56148],"bNames":["นางรอง","เมืองบุรีรัมย์","ประโคนชัย","เมืองนครราชสีมา","เมืองสุรินทร์"],"bSales":[401458,457077,247883,453862,291584],"bMargin":[26.7,26.6,18.1,26.8,26.7],"categories":["ขนมขบเคี้ยว","ของใช้ส่วนตัว","ของใช้ในบ้าน","อาหารแห้ง","เครื่องดื่ม","เครื่องปรุง"],"catM":[[13867,12015,12967,12227,13533,11512,13268,11573,12262,13180,11719,19774],[46173,42809,43989,44050,47366,39225,41664,39489,42766,47657,45477,63261],[27579,30480,27423,33377,30931,28083,28476,24860,29841,28355,27385,46436],[33179,39581,30070,35757,35641,28490,29619,28946,34786,35614,28952,54190],[13631,12143,12764,27022,11418,11511,11587,12783,12058,12995,15431,16495],[18482,16581,16949,16343,14487,14562,16749,16287,16948,14817,17083,22864]],"wkdAvg":[55.0,61.6,57.8,56.0,55.4,62.6,56.8,54.4,59.4,59.0,59.2,57.6,63.0,55.4,55.4,63.6],"wkeAvg":[74.5,65.0,70.0,63.5,67.5,77.0,76.5,71.0,62.5,71.0,75.5,73.0,75.5,68.5,60.0,65.0],"tData":[{"l":"0%","aov":283,"mg":28.1},{"l":"1-5%","aov":251,"mg":24.4},{"l":"6-10%","aov":246,"mg":19.8},{"l":"11-15%","aov":225,"mg":15.4},{"l":"16-20%","aov":220,"mg":10.2}],"channels":["หน้าร้าน","Online","LINE","ไม่ระบุ"],"chM":[[131258,128827,107366,129915,116362,104087,102483,100709,99870,99238,97062,139760],[12181,10604,15060,19205,16426,9535,15797,9805,14698,12816,15314,21924],[5053,9816,15193,12976,16303,17563,16641,20995,28956,37190,31385,55832],[4420,4361,6542,6681,4286,2198,6442,2429,5137,3374,2284,5503]],"rfm":[{"segment":"Champions (ซื้อบ่อย ยอดสูง ล่าสุด)","customers":377,"sales":560287.1,"profit":143044.39,"orders":1882,"avg_monetary":1486.17,"avg_recency":22.4},{"segment":"Loyal High-Value (ลูกค้าประจำยอดสูง)","customers":231,"sales":321202.35,"profit":83506.7,"orders":999,"avg_monetary":1390.49,"avg_recency":118.9},{"segment":"At Risk / Hibernating (ห่างหายนาน)","customers":325,"sales":140199.5,"profit":36484.44,"orders":494,"avg_monetary":431.38,"avg_recency":177.7},{"segment":"Potential Loyalists (มาใหม่/ซื้อล่าสุด)","customers":278,"sales":128526.8,"profit":31731.98,"orders":711,"avg_monetary":462.33,"avg_recency":26.6},{"segment":"Need Attention (ปานกลาง)","customers":134,"sales":90194.2,"profit":23166.65,"orders":418,"avg_monetary":673.09,"avg_recency":120.9}]};
+
+      let SUM = EMBEDDED_SUMMARY;
+
       async function boot() {
+        renderCharts();
         try {
-          const res = await fetch('/data/dashboard_data.json');
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          DB = await res.json();
-          renderCharts();
-        } catch (e) {
-          console.error('Failed to load dashboard_data.json', e);
-          document.querySelectorAll('.chart').forEach((el) => {
-            el.innerHTML = `<div style="padding:20px;text-align:center;color:#e11d48;font-size:0.88rem">ไม่สามารถโหลดข้อมูลกราฟได้ (${e.message})</div>`;
-          });
+          const url = location.protocol === 'file:' ? 'data/dashboard_data.json' : '/data/dashboard_data.json';
+          const res = await fetch(url);
+          if (res.ok) {
+            DB = await res.json();
+            SUM = null;
+            renderCharts();
+          }
+        } catch (_) {
+          // Fallback to EMBEDDED_SUMMARY already rendered cleanly
         }
       }
 
       function renderSlideCharts(slideIdx) {
-        if (!DB) return;
-        if (slideIdx === undefined || slideIdx === null) {
-          renderCharts();
-          return;
-        }
         renderCharts(slideIdx);
       }
 
@@ -599,8 +599,45 @@
         const gridC = dark ? '#263148' : '#e2e8f0';
         const glow = (c, b = 14) => (dark ? { shadowBlur: b, shadowColor: c } : { shadowBlur: 0, shadowColor: 'transparent' });
 
-        const mSales = Array(12).fill(0), mProf = Array(12).fill(0);
-        DB.orders.forEach((o) => { mSales[o[1]-1] += o[10]; mProf[o[1]-1] += o[11]; });
+        let mSales, mProf, bNames, bSales, bMargin, categories, catM, wkdAvg, wkeAvg, tData, channels, chM, rfm;
+        if (DB) {
+          mSales = Array(12).fill(0); mProf = Array(12).fill(0);
+          DB.orders.forEach((o) => { mSales[o[1]-1] += o[10]; mProf[o[1]-1] += o[11]; });
+          mSales = mSales.map(Math.round); mProf = mProf.map(Math.round);
+
+          const bS = Array(5).fill(0), bP = Array(5).fill(0);
+          DB.orders.forEach((o) => { bS[o[4]] += o[10]; bP[o[4]] += o[11]; });
+          bNames = DB.branches.map((b) => b.name);
+          bSales = bS.map(Math.round);
+          bMargin = bS.map((s,i) => Number((bP[i]/s*100).toFixed(1)));
+
+          categories = DB.categories;
+          catM = categories.map(() => Array(12).fill(0));
+          const oMonth = DB.orders.map((o) => o[1]);
+          DB.items.forEach((it) => { catM[DB.products[it[1]].catIdx][oMonth[it[0]]-1] += it[3]; });
+          catM = catM.map((row) => row.map(Math.round));
+
+          const wkd = Array(16).fill(0), wke = Array(16).fill(0);
+          DB.orders.forEach((o) => { const idx = o[3] - 7; if (idx >= 0 && idx < 16) (o[2] >= 5 ? wke : wkd)[idx]++; });
+          wkdAvg = wkd.map((v) => Number((v/5).toFixed(1)));
+          wkeAvg = wke.map((v) => Number((v/2).toFixed(1)));
+
+          const tiers = [{l:'0%',lo:0,hi:0},{l:'1-5%',lo:0.01,hi:5},{l:'6-10%',lo:5.01,hi:10},{l:'11-15%',lo:10.01,hi:15},{l:'16-20%',lo:15.01,hi:100}];
+          tData = tiers.map((t) => {
+            const sub = DB.orders.filter((o) => o[7] >= t.lo && o[7] <= t.hi);
+            const s = sub.reduce((a,o) => a+o[10], 0), p = sub.reduce((a,o) => a+o[11], 0);
+            return { l: t.l, aov: sub.length ? Math.round(s/sub.length) : 0, mg: s ? Number((p/s*100).toFixed(1)) : 0 };
+          });
+
+          channels = DB.channels;
+          chM = channels.map(() => Array(12).fill(0));
+          DB.orders.forEach((o) => chM[o[5]][o[1]-1] += o[10]);
+          chM = chM.map((row) => row.map(Math.round));
+          rfm = DB.rfm_segments;
+        } else {
+          ({ mSales, mProf, bNames, bSales, bMargin, categories, catM, wkdAvg, wkeAvg, tData, channels, chM, rfm } = SUM);
+        }
+
         initChart('s-chart-overview', {
           tooltip: { trigger: 'axis' },
           legend: { top: 0, data: ['ยอดขายสุทธิ (฿)', 'กำไรขั้นต้น (฿)'], textStyle: { color: txtC } },
@@ -609,51 +646,41 @@
           yAxis: { type: 'value', axisLabel: { color: txtC, formatter: (v) => (v/1000)+'k' }, splitLine: { lineStyle: { color: gridC } } },
           series: [
             {
-              name: 'ยอดขายสุทธิ (฿)', type: 'bar', data: mSales.map(Math.round),
+              name: 'ยอดขายสุทธิ (฿)', type: 'bar', data: mSales,
               label: { show: true, position: 'top', color: txtC, fontSize: 9, formatter: (p) => `${Math.round(p.value/1000)}k` },
               itemStyle: { borderRadius: [5,5,0,0], ...glow('#818cf8', 15), color: new window.echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:dark?'#818cf8':'#4f46e5'},{offset:1,color:dark?'#4f46e5':'#818cf8'}]) }
             },
-            { name: 'กำไรขั้นต้น (฿)', type: 'line', smooth: true, data: mProf.map(Math.round), itemStyle: { color: dark ? '#34d399' : '#059669' }, lineStyle: { width: 3, ...glow('#34d399', 15) } }
+            { name: 'กำไรขั้นต้น (฿)', type: 'line', smooth: true, data: mProf, itemStyle: { color: dark ? '#34d399' : '#059669' }, lineStyle: { width: 3, ...glow('#34d399', 15) } }
           ]
         });
 
-        const bSales = Array(5).fill(0), bProf = Array(5).fill(0);
-        DB.orders.forEach((o) => { bSales[o[4]] += o[10]; bProf[o[4]] += o[11]; });
         initChart('s-chart-branch', {
           tooltip: { trigger: 'axis' },
           legend: { top: 0, data: ['ยอดขาย (฿)', 'Margin %'], textStyle: { color: txtC } },
           grid: { left: 55, right: 45, top: 38, bottom: 30 },
-          xAxis: { type: 'category', data: DB.branches.map((b) => b.name), axisLabel: { color: txtC } },
+          xAxis: { type: 'category', data: bNames, axisLabel: { color: txtC } },
           yAxis: [
             { type: 'value', axisLabel: { color: txtC, formatter: (v) => (v/1000)+'k' }, splitLine: { lineStyle: { color: gridC } } },
             { type: 'value', axisLabel: { color: txtC, formatter: '{value}%' }, splitLine: { show: false } }
           ],
           series: [
-            { name: 'ยอดขาย (฿)', type: 'bar', data: bSales.map(Math.round), itemStyle: { color: dark ? '#818cf8' : '#4f46e5', borderRadius: [5,5,0,0], ...glow('#818cf8', 14) } },
-            { name: 'Margin %', type: 'line', yAxisIndex: 1, data: bSales.map((s,i) => Number((bProf[i]/s*100).toFixed(1))), itemStyle: { color: dark ? '#34d399' : '#059669' }, lineStyle: { width: 3, ...glow('#34d399', 14) } }
+            { name: 'ยอดขาย (฿)', type: 'bar', data: bSales, itemStyle: { color: dark ? '#818cf8' : '#4f46e5', borderRadius: [5,5,0,0], ...glow('#818cf8', 14) } },
+            { name: 'Margin %', type: 'line', yAxisIndex: 1, data: bMargin, itemStyle: { color: dark ? '#34d399' : '#059669' }, lineStyle: { width: 3, ...glow('#34d399', 14) } }
           ]
         });
 
-        const catM = DB.categories.map(() => Array(12).fill(0));
-        const oMonth = DB.orders.map((o) => o[1]);
-        DB.items.forEach((it) => { catM[DB.products[it[1]].catIdx][oMonth[it[0]]-1] += it[3]; });
         const catPal = dark ? ['#818cf8','#34d399','#38bdf8','#fbbf24','#f472b6','#a78bfa'] : ['#4f46e5','#059669','#0ea5e9','#f59e0b','#ec4899','#8b5cf6'];
         initChart('s-chart-cat', {
           tooltip: { trigger: 'axis' },
           color: catPal,
-          legend: { top: 0, data: DB.categories, textStyle: { fontSize: 10, color: txtC } },
+          legend: { top: 0, data: categories, textStyle: { fontSize: 10, color: txtC } },
           grid: { left: 48, right: 15, top: 55, bottom: 25 },
           xAxis: { type: 'category', data: MONTHS, axisLabel: { color: txtC } },
           yAxis: { type: 'value', axisLabel: { color: txtC, formatter: (v) => (v/1000)+'k' }, splitLine: { lineStyle: { color: gridC } } },
-          series: DB.categories.map((c, i) => ({ name: c, type: 'line', smooth: true, lineStyle: { width: 2.5, ...glow(catPal[i], 10) }, data: catM[i].map(Math.round) }))
+          series: categories.map((c, i) => ({ name: c, type: 'line', smooth: true, lineStyle: { width: 2.5, ...glow(catPal[i], 10) }, data: catM[i] }))
         });
 
         const hrs = Array.from({length: 16}, (_, i) => i + 7);
-        const wkd = Array(16).fill(0), wke = Array(16).fill(0);
-        DB.orders.forEach((o) => {
-          const idx = o[3] - 7;
-          if (idx >= 0 && idx < 16) (o[2] >= 5 ? wke : wkd)[idx]++;
-        });
         initChart('s-chart-hour', {
           tooltip: { trigger: 'axis' },
           legend: { top: 0, data: ['วันธรรมดา (จ.–ศ.)', 'วันหยุด (ส.–อา.)'], textStyle: { color: txtC } },
@@ -661,17 +688,11 @@
           xAxis: { type: 'category', data: hrs.map((h) => `${h}:00`), axisLabel: { fontSize: 10, color: txtC } },
           yAxis: { type: 'value', name: 'บิล/วัน', axisLabel: { color: txtC }, splitLine: { lineStyle: { color: gridC } } },
           series: [
-            { name: 'วันธรรมดา (จ.–ศ.)', type: 'line', smooth: true, data: wkd.map((v) => Number((v/5).toFixed(1))), itemStyle: { color: dark ? '#818cf8' : '#4f46e5' }, lineStyle: { width: 3, ...glow('#818cf8', 14) } },
-            { name: 'วันหยุด (ส.–อา.)', type: 'line', smooth: true, data: wke.map((v) => Number((v/2).toFixed(1))), itemStyle: { color: dark ? '#34d399' : '#059669' }, lineStyle: { width: 3, ...glow('#34d399', 14) } }
+            { name: 'วันธรรมดา (จ.–ศ.)', type: 'line', smooth: true, data: wkdAvg, itemStyle: { color: dark ? '#818cf8' : '#4f46e5' }, lineStyle: { width: 3, ...glow('#818cf8', 14) } },
+            { name: 'วันหยุด (ส.–อา.)', type: 'line', smooth: true, data: wkeAvg, itemStyle: { color: dark ? '#34d399' : '#059669' }, lineStyle: { width: 3, ...glow('#34d399', 14) } }
           ]
         });
 
-        const tiers = [{l:'0%',lo:0,hi:0},{l:'1-5%',lo:0.01,hi:5},{l:'6-10%',lo:5.01,hi:10},{l:'11-15%',lo:10.01,hi:15},{l:'16-20%',lo:15.01,hi:100}];
-        const tData = tiers.map((t) => {
-          const sub = DB.orders.filter((o) => o[7] >= t.lo && o[7] <= t.hi);
-          const s = sub.reduce((a,o) => a+o[10], 0), p = sub.reduce((a,o) => a+o[11], 0);
-          return { l: t.l, aov: sub.length ? Math.round(s/sub.length) : 0, mg: s ? Number((p/s*100).toFixed(1)) : 0 };
-        });
         initChart('s-chart-disc', {
           tooltip: { trigger: 'axis' },
           legend: { top: 0, data: ['AOV (฿)', 'Gross Margin (%)'], textStyle: { color: txtC } },
@@ -684,30 +705,28 @@
           ]
         });
 
-        const chM = DB.channels.map(() => Array(12).fill(0));
-        DB.orders.forEach((o) => chM[o[5]][o[1]-1] += o[10]);
         initChart('s-chart-chan-trend', {
           tooltip: { trigger: 'axis' },
           color: catPal,
-          legend: { top: 0, data: DB.channels, textStyle: { color: txtC } },
+          legend: { top: 0, data: channels, textStyle: { color: txtC } },
           grid: { left: 50, right: 15, top: 38, bottom: 28 },
           xAxis: { type: 'category', data: MONTHS, axisLabel: { color: txtC } },
           yAxis: { type: 'value', axisLabel: { color: txtC, formatter: (v) => (v/1000)+'k' }, splitLine: { lineStyle: { color: gridC } } },
-          series: DB.channels.map((ch, i) => ({ name: ch, type: 'line', smooth: true, stack: 'c', lineStyle: { width: 2.5, ...glow(catPal[i], 10) }, areaStyle: { opacity: 0.2 }, data: chM[i].map(Math.round) }))
+          series: channels.map((ch, i) => ({ name: ch, type: 'line', smooth: true, stack: 'c', lineStyle: { width: 2.5, ...glow(catPal[i], 10) }, areaStyle: { opacity: 0.2 }, data: chM[i] }))
         });
 
         initChart('s-chart-rfm', {
           tooltip: { trigger: 'axis' },
           grid: { left: 145, right: 48, top: 15, bottom: 28 },
           xAxis: { type: 'value', axisLabel: { color: txtC, formatter: (v) => (v/1000)+'k' }, splitLine: { lineStyle: { color: gridC } } },
-          yAxis: { type: 'category', data: DB.rfm_segments.map((r) => r.segment.split(' (')[0]), axisLabel: { color: txtC } },
+          yAxis: { type: 'category', data: rfm.map((r) => r.segment.split(' (')[0]), axisLabel: { color: txtC } },
           series: [{
-            type: 'bar', data: DB.rfm_segments.map((r) => Math.round(r.sales)),
+            type: 'bar', data: rfm.map((r) => Math.round(r.sales)),
             label: { show: true, position: 'right', color: txtC, fontSize: 10, formatter: (p) => `${Math.round(p.value/1000)}k` },
             itemStyle: { borderRadius: [0,5,5,0], ...glow('#34d399', 14), color: new window.echarts.graphic.LinearGradient(0,0,1,0,[{offset:0,color:dark?'#059669':'#10b981'},{offset:1,color:dark?'#34d399':'#059669'}]) }
           }]
         });
-        document.getElementById('s-table-rfm').querySelector('tbody').innerHTML = DB.rfm_segments.map((r) => `
+        document.getElementById('s-table-rfm').querySelector('tbody').innerHTML = rfm.map((r) => `
           <tr>
             <td><strong>${r.segment.split(' (')[0]}</strong></td>
             <td class="num">${r.customers.toLocaleString('th-TH')}</td>
@@ -762,7 +781,7 @@
         document.documentElement.setAttribute('data-theme', theme);
         localStorage.setItem('nrmart_theme', theme);
         document.getElementById('btn-theme').textContent = theme === 'dark' ? '☀️ โหมดสว่าง' : '🌙 โหมดมืด';
-        if (DB) renderCharts();
+        renderCharts();
       }
       document.getElementById('btn-theme').addEventListener('click', () => {
         const curT = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
@@ -786,13 +805,13 @@
         if (prevTheme === 'dark') {
           document.documentElement.setAttribute('data-theme', 'light');
         }
-        if (DB) renderCharts();
+        renderCharts();
         setTimeout(() => {
           window.print();
           document.body.classList.remove('force-show-slides');
           if (prevTheme === 'dark') {
             document.documentElement.setAttribute('data-theme', 'dark');
-            if (DB) renderCharts();
+            renderCharts();
           }
         }, 150);
       });
