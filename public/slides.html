@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" defer></script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
   <style>
     :root {
       --bg: #0f172a;
@@ -64,12 +65,24 @@
       width: min(1200px, 100%);
       aspect-ratio: 16 / 9;
       max-height: calc(100vh - 92px);
-      background: var(--slide-bg);
-      border-radius: 18px;
-      box-shadow: 0 28px 60px -12px rgba(0,0,0,0.55);
+      background-color: var(--slide-bg);
+      background-image:
+        radial-gradient(circle at 92% 8%, rgba(79,70,229,0.08), transparent 36%),
+        radial-gradient(circle at 8% 92%, rgba(5,150,105,0.08), transparent 36%),
+        radial-gradient(rgba(100,116,139,0.10) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 20px 20px;
+      border-radius: 20px;
+      box-shadow: 0 32px 70px -14px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.7);
       position: relative;
       overflow: hidden;
       display: flex; flex-direction: column;
+    }
+    [data-theme="dark"] .slide-stage {
+      background-image:
+        radial-gradient(circle at 92% 8%, rgba(99,102,241,0.18), transparent 38%),
+        radial-gradient(circle at 8% 92%, rgba(16,185,129,0.15), transparent 38%),
+        radial-gradient(rgba(148,163,184,0.10) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 20px 20px;
     }
     .progress-bar {
       position: absolute; top: 0; left: 0; height: 4px; width: 10%;
@@ -118,19 +131,51 @@
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 
     .box {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
       padding: 16px 18px; display: flex; flex-direction: column;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 4px 14px -4px rgba(15,23,42,0.06);
+      transition: transform 0.2s cubic-bezier(0.22,1,0.36,1), box-shadow 0.2s ease;
     }
-    .box h3 { margin: 0 0 8px; font-size: 1rem; color: var(--primary); }
+    .box:hover { transform: translateY(-2px); box-shadow: 0 12px 26px -8px rgba(15,23,42,0.10); }
+    .box h3 { margin: 0 0 8px; font-size: 1rem; color: var(--primary); display: flex; align-items: center; gap: 6px; }
+    .box h3 svg { width: 16px; height: 16px; }
     .box ul { margin: 0; padding-left: 18px; display: grid; gap: 7px; font-size: 0.9rem; color: var(--muted); }
     .kpi {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
       padding: 14px 16px; border-top: 4px solid var(--primary);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 4px 14px -4px rgba(15,23,42,0.06);
+      transition: transform 0.2s cubic-bezier(0.22,1,0.36,1);
     }
+    .kpi:hover { transform: translateY(-2px); }
     .kpi.green { border-top-color: var(--emerald); }
     .kpi small { display: block; font-size: 0.78rem; color: var(--subtle); font-weight: 500; }
-    .kpi strong { display: block; font-size: 1.55rem; font-family: var(--font-mono); margin-top: 4px; color: var(--text); }
+    .kpi strong {
+      display: block; font-size: 1.55rem; font-family: var(--font-mono); margin-top: 4px;
+      background: linear-gradient(135deg, var(--text), var(--primary));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .kpi.green strong {
+      background: linear-gradient(135deg, var(--text), var(--emerald));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
     .kpi span { font-size: 0.76rem; color: var(--muted); }
+    .slide.active .kpi, .slide.active .box { animation: cardRise 0.42s cubic-bezier(0.22,1,0.36,1) both; }
+    .slide.active .kpi:nth-child(2), .slide.active .box:nth-child(2) { animation-delay: 0.06s; }
+    .slide.active .kpi:nth-child(3), .slide.active .box:nth-child(3) { animation-delay: 0.12s; }
+    .slide.active .kpi:nth-child(4), .slide.active .box:nth-child(4) { animation-delay: 0.18s; }
+    @keyframes cardRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .tbadge {
+      display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+      background: var(--primary-soft); color: var(--primary); font-family: var(--font-mono);
+    }
+    .tbadge.green { background: var(--emerald-soft); color: var(--emerald); }
+    .timer-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+      padding: 4px 10px; border-radius: 999px; font-family: var(--font-mono); font-size: 0.78rem;
+      cursor: pointer; color: #67e8f9;
+    }
+    .timer-pill:hover { background: rgba(255,255,255,0.16); }
 
     .chart { width: 100%; flex: 1; min-height: 190px; }
     .callout {
@@ -500,11 +545,11 @@
             <table>
               <thead><tr><th>ข้อค้นพบ</th><th>มาตรการแนะนำ (Now What)</th><th>ผู้รับผิดชอบ</th><th>กรอบเวลา</th></tr></thead>
               <tbody>
-                <tr><td><strong>Q1:</strong> B03 ประโคนชัย Margin 18.08%</td><td>ปรับ Product Mix และลดการให้ส่วนลดเฉลี่ย (12.34%) ให้เทียบเท่าสาขาอื่น (~2%)</td><td>ผจก.สาขา &amp; จัดซื้อ</td><td>Q1 2568</td></tr>
-                <tr><td><strong>Q2:</strong> พีก ธ.ค. (+51.1%) &amp; เม.ย.</td><td>สำรองสต็อกเครื่องดื่มก่อน เม.ย. / ธ.ค. และจัดกะเสริมวันหยุด (+20.6%)</td><td>ฝ่ายคลัง &amp; สาขา</td><td>ตลอดปี 2568</td></tr>
-                <tr><td><strong>Q3:</strong> ส่วนลดไม่คุ้ม (r = -0.64)</td><td>ลดการให้ส่วนลดพร่ำเพรื่อและกำหนดยอดซื้อขั้นต่ำแทนการลด 15–20%</td><td>ฝ่ายการตลาด</td><td>Q1 2568</td></tr>
-                <tr><td><strong>Q4–Q5:</strong> LINE พุ่ง 25% &amp; Walk-in 34.1%</td><td>ทำแคมเปญชวน Walk-in สมัครสมาชิกหน้าแคชเชียร์ + สั่งผ่าน LINE OA</td><td>ฝ่ายการตลาด &amp; CRM</td><td>Q2–Q3 2568</td></tr>
-                <tr><td><strong>Data Quality:</strong> POS 3 ระบบ</td><td>บังคับปี ค.ศ., ใช้ Master Data เดียวกัน และตั้ง Data Gate ก่อนนำเข้า</td><td>ฝ่ายไอที (IT)</td><td>Q1–Q2 2568</td></tr>
+                <tr><td><strong>Q1:</strong> B03 ประโคนชัย Margin 18.08%</td><td>ปรับ Product Mix และลดการให้ส่วนลดเฉลี่ย (12.34%) ให้เทียบเท่าสาขาอื่น (~2%)</td><td>ผจก.สาขา &amp; จัดซื้อ</td><td><span class="tbadge">Q1 2568</span></td></tr>
+                <tr><td><strong>Q2:</strong> พีก ธ.ค. (+51.1%) &amp; เม.ย.</td><td>สำรองสต็อกเครื่องดื่มก่อน เม.ย. / ธ.ค. และจัดกะเสริมวันหยุด (+20.6%)</td><td>ฝ่ายคลัง &amp; สาขา</td><td><span class="tbadge green">ตลอดปี 2568</span></td></tr>
+                <tr><td><strong>Q3:</strong> ส่วนลดไม่คุ้ม (r = -0.64)</td><td>ลดการให้ส่วนลดพร่ำเพรื่อและกำหนดยอดซื้อขั้นต่ำแทนการลด 15–20%</td><td>ฝ่ายการตลาด</td><td><span class="tbadge">Q1 2568</span></td></tr>
+                <tr><td><strong>Q4–Q5:</strong> LINE พุ่ง 25% &amp; Walk-in 34.1%</td><td>ทำแคมเปญชวน Walk-in สมัครสมาชิกหน้าแคชเชียร์ + สั่งผ่าน LINE OA</td><td>ฝ่ายการตลาด &amp; CRM</td><td><span class="tbadge green">Q2–Q3 2568</span></td></tr>
+                <tr><td><strong>Data Quality:</strong> POS 3 ระบบ</td><td>บังคับปี ค.ศ., ใช้ Master Data เดียวกัน และตั้ง Data Gate ก่อนนำเข้า</td><td>ฝ่ายไอที (IT)</td><td><span class="tbadge">Q1–Q2 2568</span></td></tr>
               </tbody>
             </table>
           </div>
@@ -530,6 +575,7 @@
     <div class="slide-dots" id="slide-dots"></div>
     <span id="slide-counter">1 / 10</span>
     <button class="cbtn" id="btn-next">ถัดไป →</button>
+    <button class="timer-pill" id="btn-timer" title="คลิกเพื่อเริ่ม/หยุดจับเวลา 10 นาที (ดับเบิลคลิกรีเซ็ต)">⏱ <span id="timer-val">00:00</span> / 10:00</button>
     <button class="cbtn" id="btn-notes">สคริปต์พูด (S)</button>
     <button class="cbtn" id="btn-theme">🌙 โหมดมืด</button>
     <button class="cbtn" id="btn-full">เต็มจอ (F)</button>
@@ -664,7 +710,11 @@
             { type: 'value', axisLabel: { color: txtC, formatter: '{value}%' }, splitLine: { show: false } }
           ],
           series: [
-            { name: 'ยอดขาย (฿)', type: 'bar', data: bSales, itemStyle: { color: dark ? '#818cf8' : '#4f46e5', borderRadius: [5,5,0,0], ...glow('#818cf8', 14) } },
+            {
+              name: 'ยอดขาย (฿)', type: 'bar', data: bSales,
+              label: { show: true, position: 'top', color: txtC, fontSize: 10, formatter: (p) => `${Math.round(p.value/1000)}k` },
+              itemStyle: { borderRadius: [6,6,0,0], ...glow('#818cf8', 14), color: new window.echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:dark?'#818cf8':'#4f46e5'},{offset:1,color:dark?'#4f46e5':'#818cf8'}]) }
+            },
             { name: 'Margin %', type: 'line', yAxisIndex: 1, data: bMargin, itemStyle: { color: dark ? '#34d399' : '#059669' }, lineStyle: { width: 3, ...glow('#34d399', 14) } }
           ]
         });
@@ -700,8 +750,16 @@
           xAxis: { type: 'category', data: tData.map((d) => d.l), axisLabel: { color: txtC } },
           yAxis: [{ type: 'value', axisLabel: { color: txtC }, splitLine: { lineStyle: { color: gridC } } }, { type: 'value', axisLabel: { color: txtC, formatter: '{value}%' }, splitLine: { show: false } }],
           series: [
-            { name: 'AOV (฿)', type: 'bar', data: tData.map((d) => d.aov), itemStyle: { color: dark ? '#818cf8' : '#4f46e5', borderRadius: [5,5,0,0], ...glow('#818cf8', 14) } },
-            { name: 'Gross Margin (%)', type: 'line', yAxisIndex: 1, data: tData.map((d) => d.mg), itemStyle: { color: dark ? '#fb7185' : '#e11d48' }, lineStyle: { width: 3, ...glow('#fb7185', 14) } }
+            {
+              name: 'AOV (฿)', type: 'bar', data: tData.map((d) => d.aov),
+              label: { show: true, position: 'top', color: txtC, fontSize: 10, formatter: '฿{c}' },
+              itemStyle: { borderRadius: [6,6,0,0], ...glow('#818cf8', 14), color: new window.echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:dark?'#818cf8':'#4f46e5'},{offset:1,color:dark?'#4f46e5':'#818cf8'}]) }
+            },
+            {
+              name: 'Gross Margin (%)', type: 'line', yAxisIndex: 1, data: tData.map((d) => d.mg),
+              label: { show: true, position: 'top', color: dark ? '#fda4af' : '#e11d48', fontSize: 10, formatter: '{c}%' },
+              itemStyle: { color: dark ? '#fb7185' : '#e11d48' }, lineStyle: { width: 3, ...glow('#fb7185', 14) }
+            }
           ]
         });
 
@@ -824,7 +882,20 @@
       });
 
       window.addEventListener('resize', () => Object.values(charts).forEach((c) => c && c.resize()));
-      document.addEventListener('DOMContentLoaded', () => { show(0); boot(); });
+
+      // 10-Minute Presenter Timer
+      let timerSec = 0, timerId = null;
+      const timerEl = document.getElementById('timer-val');
+      const fmtT = (s) => `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+      document.getElementById('btn-timer').addEventListener('click', () => {
+        if (timerId) { clearInterval(timerId); timerId = null; }
+        else { timerId = setInterval(() => { timerSec++; timerEl.textContent = fmtT(timerSec); }, 1000); }
+      });
+      document.getElementById('btn-timer').addEventListener('dblclick', () => {
+        clearInterval(timerId); timerId = null; timerSec = 0; timerEl.textContent = '00:00';
+      });
+
+      document.addEventListener('DOMContentLoaded', () => { show(0); boot(); if (window.lucide) window.lucide.createIcons(); });
     })();
   </script>
 </body>
