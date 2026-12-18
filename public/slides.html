@@ -210,29 +210,39 @@
 
     /* Presenter Control Bar */
     .controls {
-      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
       background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(8px);
       border: 1px solid rgba(255,255,255,0.14); border-radius: 999px;
-      padding: 6px 14px; display: flex; align-items: center; gap: 10px; color: #f8fafc;
-      z-index: 50;
+      padding: 6px 12px; display: flex; align-items: center; gap: 7px; color: #f8fafc;
+      z-index: 50; white-space: nowrap; max-width: calc(100vw - 24px); overflow-x: auto;
     }
+    .controls > * { flex-shrink: 0; }
     .cbtn {
       background: rgba(255,255,255,0.1); border: none; color: #fff;
-      padding: 6px 12px; border-radius: 999px; cursor: pointer; font-family: inherit; font-size: 0.82rem;
+      padding: 5px 10px; border-radius: 999px; cursor: pointer; font-family: inherit; font-size: 0.78rem;
+      white-space: nowrap;
     }
     .cbtn:hover { background: var(--primary); }
     .cbtn.primary { background: var(--primary); }
-    #slide-counter { font-family: var(--font-mono); font-size: 0.82rem; padding: 0 6px; }
+    #slide-counter { font-family: var(--font-mono); font-size: 0.78rem; padding: 0 4px; white-space: nowrap; }
 
     /* Speaker Notes Drawer */
     .notes-panel {
-      position: fixed; bottom: 64px; right: 24px; width: min(440px, 90vw);
-      background: #1e293b; color: #f8fafc; border: 1px solid #334155;
-      border-radius: 14px; padding: 14px 18px; box-shadow: 0 20px 40px rgba(0,0,0,0.45);
-      z-index: 45; font-size: 0.86rem; line-height: 1.55;
+      position: fixed; bottom: 76px; right: 24px; width: min(460px, calc(100vw - 32px));
+      max-height: 44vh; overflow-y: auto;
+      background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(10px);
+      color: #f8fafc; border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px; padding: 14px 18px; box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+      z-index: 60; font-size: 0.86rem; line-height: 1.55;
     }
     .notes-panel.hidden { display: none; }
-    .notes-panel strong { color: #38bdf8; display: block; margin-bottom: 4px; }
+    .notes-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .notes-panel strong { color: #38bdf8; }
+    .notes-close {
+      background: rgba(255,255,255,0.1); border: none; color: #f8fafc;
+      width: 24px; height: 24px; border-radius: 50%; cursor: pointer; font-size: 0.9rem; line-height: 1;
+    }
+    .notes-close:hover { background: #e11d48; }
 
     @media print {
       @page { size: 16in 9in; margin: 0; }
@@ -565,7 +575,10 @@
 
   <!-- Speaker Notes Drawer -->
   <div id="notes-panel" class="notes-panel hidden">
-    <strong>สคริปต์พูด (Speaker Notes · 10 นาที)</strong>
+    <div class="notes-head">
+      <strong>สคริปต์พูด (Speaker Notes · 10 นาที)</strong>
+      <button class="notes-close" id="btn-close-notes" title="ปิด (S)">×</button>
+    </div>
     <div id="notes-text"></div>
   </div>
 
@@ -853,6 +866,7 @@
       document.getElementById('btn-prev').addEventListener('click', () => show(cur - 1));
       document.getElementById('btn-next').addEventListener('click', () => show(cur + 1));
       document.getElementById('btn-notes').addEventListener('click', () => document.getElementById('notes-panel').classList.toggle('hidden'));
+      document.getElementById('btn-close-notes').addEventListener('click', () => document.getElementById('notes-panel').classList.add('hidden'));
       document.getElementById('btn-full').addEventListener('click', () => {
         if (!document.fullscreenElement) document.documentElement.requestFullscreen();
         else document.exitFullscreen();
