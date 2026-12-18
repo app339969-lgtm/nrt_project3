@@ -783,7 +783,7 @@
           grid: { left: 50, right: 15, top: 38, bottom: 28 },
           xAxis: { type: 'category', data: MONTHS, axisLabel: { color: txtC } },
           yAxis: { type: 'value', axisLabel: { color: txtC, formatter: (v) => (v/1000)+'k' }, splitLine: { lineStyle: { color: gridC } } },
-          series: channels.map((ch, i) => ({ name: ch, type: 'line', smooth: true, stack: 'c', lineStyle: { width: 2.5, ...glow(catPal[i], 10) }, areaStyle: { opacity: 0.2 }, data: chM[i] }))
+          series: channels.map((ch, i) => ({ name: ch, type: 'line', smooth: true, lineStyle: { width: 3, ...glow(catPal[i], 10) }, areaStyle: { opacity: 0.08 }, data: chM[i] }))
         });
 
         initChart('s-chart-rfm', {

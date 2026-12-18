@@ -583,13 +583,13 @@
       xAxis: { type: 'category', data: MONTHS_TH, axisLabel: { color: th.text } },
       yAxis: { type: 'value', axisLabel: { color: th.text, formatter: (v) => (v / 1000) + 'k' }, splitLine: { lineStyle: { color: th.grid } } },
       series: RAW.channels.map((ch, ci) => ({
-        name: ch, type: 'line', smooth: true, stack: 'total',
-        lineStyle: { width: 2.5, ...th.glow(th.palette[ci % th.palette.length], 12) },
-        areaStyle: { opacity: th.dark ? 0.3 : 0.25 },
+        name: ch, type: 'line', smooth: true,
+        lineStyle: { width: 3, ...th.glow(th.palette[ci % th.palette.length], 12) },
+        areaStyle: { opacity: th.dark ? 0.12 : 0.08 },
         data: chMonthly[ci].map((v) => Math.round(v))
       }))
     });
-    $('wsn-channel-trend').innerHTML = `<strong>What:</strong> ช่องทางหน้าร้านครองสัดส่วนหลักตลอดทั้งปี ขณะที่ Online และ LINE เติบโตเสริมในช่วงปลายปี · <strong>So What:</strong> ลูกค้าเริ่มคุ้นเคยกับการสั่งผ่าน LINE OA · <strong>Now What:</strong> จัดงบยิงโปรโมชันเฉพาะสมาชิก LINE OA ในปี 2568`;
+    $('wsn-channel-trend').innerHTML = `<strong>What:</strong> <strong>หน้าร้าน</strong> ทำยอดขายสูงสุดทุกเดือน (฿97k–฿140k) ขณะที่ <strong>LINE</strong> เติบโตพุ่งจาก ฿5.1k (ม.ค.) สู่ ฿55.8k (ธ.ค.) และ <strong>ไม่ระบุ</strong> ต่ำสุด · <strong>So What:</strong> ช่องทาง LINE OA เติบโตกว่า 10 เท่าตลอดปี · <strong>Now What:</strong> จัดงบโปรโมชันและระบบสั่งซื้อผ่าน LINE OA ในปี 2568`;
 
     // Branch Table with Rank Badges, Progress Bars & Sort
     const enrichedB = bAgg.map((b) => ({ ...b, margin: b.sales > 0 ? (b.profit / b.sales) * 100 : 0, eff: b.sales / b.area }));
